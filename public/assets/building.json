@@ -1,402 +1,251 @@
-{
-  "compressionlevel": -1,
-  "height": 8,
-  "width": 10,
-  "tilewidth": 32,
-  "tileheight": 32,
-  "type": "map",
-  "orientation": "orthogonal",
-  "renderorder": "right-down",
-  "infinite": false,
-  "tiledversion": "1.10.2",
-  "version": "1.9",
-  "nextlayerid": 4,
-  "nextobjectid": 11,
-  "tilesets": [
-    {
-      "firstgid": 1,
-      "name": "tileset",
-      "image": "tileset.png",
-      "imagewidth": 224,
-      "imageheight": 32,
-      "tilewidth": 32,
-      "tileheight": 32,
-      "tilecount": 7,
-      "columns": 7,
-      "margin": 0,
-      "spacing": 0
-    }
-  ],
-  "layers": [
-    {
-      "id": 1,
-      "name": "Ground",
-      "type": "tilelayer",
-      "width": 10,
-      "height": 8,
-      "x": 0,
-      "y": 0,
-      "opacity": 1,
-      "visible": true,
-      "data": [
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3,
-        3
-      ]
-    },
-    {
-      "id": 2,
-      "name": "Structures",
-      "type": "tilelayer",
-      "width": 10,
-      "height": 8,
-      "x": 0,
-      "y": 0,
-      "opacity": 1,
-      "visible": true,
-      "data": [
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        2,
-        2,
-        2,
-        0,
-        0,
-        2,
-        2,
-        2,
-        2
-      ]
-    },
-    {
-      "id": 3,
-      "name": "Objects",
-      "type": "objectgroup",
-      "opacity": 1,
-      "visible": true,
-      "x": 0,
-      "y": 0,
-      "draworder": "topdown",
-      "objects": [
+{ "compressionlevel":-1,
+ "height":8,
+ "infinite":false,
+ "layers":[
         {
-          "id": 1,
-          "name": "buildingSpawn",
-          "type": "spawnPoint",
-          "x": 160.0,
-          "y": 176.0,
-          "width": 1,
-          "height": 1,
-          "visible": true,
-          "rotation": 0
-        },
+         "data":[3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+         "height":8,
+         "id":1,
+         "name":"Ground",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":10,
+         "x":0,
+         "y":0
+        }, 
         {
-          "id": 2,
-          "name": "BuildingDoor",
-          "type": "door",
-          "x": 128,
-          "y": 224,
-          "width": 64,
-          "height": 32,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "targetMap",
-              "type": "string",
-              "value": "field"
-            },
-            {
-              "name": "targetSpawn",
-              "type": "string",
-              "value": "fieldDoorSpawn"
-            }
-          ]
-        },
+         "data":[2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 2,
+            2, 2, 2, 2, 0, 0, 2, 2, 2, 2],
+         "height":8,
+         "id":2,
+         "name":"Structures",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":10,
+         "x":0,
+         "y":0
+        }, 
         {
-          "id": 3,
-          "name": "Bed",
-          "type": "prop",
-          "x": 90,
-          "y": 40,
-          "width": 64,
-          "height": 48,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "texture",
-              "type": "string",
-              "value": "bed"
-            }
-          ]
-        },
+         "draworder":"topdown",
+         "id":3,
+         "name":"Objects",
+         "objects":[
+                {
+                 "height":1,
+                 "id":1,
+                 "name":"buildingSpawn",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"spawnPoint",
+                 "visible":true,
+                 "width":1,
+                 "x":160,
+                 "y":176
+                }, 
+                {
+                 "height":32,
+                 "id":2,
+                 "name":"BuildingDoor",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"targetMap",
+                         "type":"string",
+                         "value":"field"
+                        }, 
+                        {
+                         "name":"targetSpawn",
+                         "type":"string",
+                         "value":"fieldDoorSpawn"
+                        }],
+                 "rotation":0,
+                 "type":"door",
+                 "visible":true,
+                 "width":64,
+                 "x":128,
+                 "y":224
+                }, 
+                {
+                 "height":48,
+                 "id":3,
+                 "name":"Bed",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"texture",
+                         "type":"string",
+                         "value":"bed"
+                        }],
+                 "rotation":0,
+                 "type":"prop",
+                 "visible":true,
+                 "width":64,
+                 "x":90,
+                 "y":40
+                }, 
+                {
+                 "height":28,
+                 "id":4,
+                 "name":"Couch",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"texture",
+                         "type":"string",
+                         "value":"couch"
+                        }],
+                 "rotation":0,
+                 "type":"prop",
+                 "visible":true,
+                 "width":60,
+                 "x":190,
+                 "y":130
+                }, 
+                {
+                 "height":36,
+                 "id":5,
+                 "name":"Table",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"texture",
+                         "type":"string",
+                         "value":"table"
+                        }],
+                 "rotation":0,
+                 "type":"prop",
+                 "visible":true,
+                 "width":36,
+                 "x":215,
+                 "y":50
+                }, 
+                {
+                 "height":20,
+                 "id":6,
+                 "name":"ChairLeft",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"texture",
+                         "type":"string",
+                         "value":"chair"
+                        }],
+                 "rotation":0,
+                 "type":"prop",
+                 "visible":true,
+                 "width":18,
+                 "x":194,
+                 "y":58
+                }, 
+                {
+                 "height":20,
+                 "id":7,
+                 "name":"ChairRight",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"texture",
+                         "type":"string",
+                         "value":"chair"
+                        }],
+                 "rotation":0,
+                 "type":"prop",
+                 "visible":true,
+                 "width":18,
+                 "x":253,
+                 "y":58
+                }, 
+                {
+                 "height":96,
+                 "id":8,
+                 "name":"BookshelfLeft",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"texture",
+                         "type":"string",
+                         "value":"bookshelf"
+                        }],
+                 "rotation":0,
+                 "type":"prop",
+                 "visible":true,
+                 "width":26,
+                 "x":34,
+                 "y":112
+                }, 
+                {
+                 "height":96,
+                 "id":9,
+                 "name":"BookshelfRight",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"texture",
+                         "type":"string",
+                         "value":"bookshelf"
+                        }],
+                 "rotation":0,
+                 "type":"prop",
+                 "visible":true,
+                 "width":26,
+                 "x":260,
+                 "y":112
+                }, 
+                {
+                 "height":1,
+                 "id":10,
+                 "name":"Coin1",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"coin",
+                 "visible":true,
+                 "width":1,
+                 "x":110.611205432937,
+                 "y":114.940577249576
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
+         "x":0,
+         "y":0
+        }],
+ "nextlayerid":4,
+ "nextobjectid":11,
+ "orientation":"orthogonal",
+ "renderorder":"right-down",
+ "tiledversion":"1.12.2-2-geb83ddb9",
+ "tileheight":32,
+ "tilesets":[
         {
-          "id": 4,
-          "name": "Couch",
-          "type": "prop",
-          "x": 190,
-          "y": 130,
-          "width": 60,
-          "height": 28,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "texture",
-              "type": "string",
-              "value": "couch"
-            }
-          ]
-        },
-        {
-          "id": 5,
-          "name": "Table",
-          "type": "prop",
-          "x": 215,
-          "y": 50,
-          "width": 36,
-          "height": 36,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "texture",
-              "type": "string",
-              "value": "table"
-            }
-          ]
-        },
-        {
-          "id": 6,
-          "name": "ChairLeft",
-          "type": "prop",
-          "x": 194,
-          "y": 58,
-          "width": 18,
-          "height": 20,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "texture",
-              "type": "string",
-              "value": "chair"
-            }
-          ]
-        },
-        {
-          "id": 7,
-          "name": "ChairRight",
-          "type": "prop",
-          "x": 253,
-          "y": 58,
-          "width": 18,
-          "height": 20,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "texture",
-              "type": "string",
-              "value": "chair"
-            }
-          ]
-        },
-        {
-          "id": 8,
-          "name": "BookshelfLeft",
-          "type": "prop",
-          "x": 34,
-          "y": 112,
-          "width": 26,
-          "height": 96,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "texture",
-              "type": "string",
-              "value": "bookshelf"
-            }
-          ]
-        },
-        {
-          "id": 9,
-          "name": "BookshelfRight",
-          "type": "prop",
-          "x": 260,
-          "y": 112,
-          "width": 26,
-          "height": 96,
-          "visible": true,
-          "rotation": 0,
-          "properties": [
-            {
-              "name": "texture",
-              "type": "string",
-              "value": "bookshelf"
-            }
-          ]
-        },
-        {
-          "id": 10,
-          "name": "Coin1",
-          "type": "coin",
-          "x": 150,
-          "y": 100,
-          "width": 1,
-          "height": 1,
-          "visible": true,
-          "rotation": 0
-        }
-      ]
-    }
-  ],
-  "properties": []
+         "columns":7,
+         "firstgid":1,
+         "image":"tileset.png",
+         "imageheight":32,
+         "imagewidth":224,
+         "margin":0,
+         "name":"tileset",
+         "spacing":0,
+         "tilecount":7,
+         "tileheight":32,
+         "tilewidth":32
+        }],
+ "tilewidth":32,
+ "type":"map",
+ "version":"1.10",
+ "width":10
 }
