@@ -37,7 +37,34 @@
 
     /* On-screen controls: joystick on the left, the two attack buttons
        stacked on the right, in their own bar below the canvas so they
-       never cover the gameplay area. */
+       never cover the gameplay area. Wrapped in #controls-bar so the
+       toggle button stays reachable even while #touch-controls itself
+       is hidden. */
+    #controls-bar {
+      width: 100%;
+      max-width: 800px;
+      background: #262626;
+      box-sizing: border-box;
+    }
+    #controls-toggle-row {
+      display: flex;
+      justify-content: flex-end;
+      padding: 6px 12px;
+    }
+    #controls-toggle-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-family: sans-serif;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #controls-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
     #touch-controls {
       display: flex;
       justify-content: space-between;
@@ -46,9 +73,11 @@
       max-width: 800px;
       padding: 16px 28px;
       box-sizing: border-box;
-      background: #262626;
       user-select: none;
       -webkit-user-select: none;
+    }
+    #touch-controls.hidden {
+      display: none;
     }
     #joystick-base {
       position: relative;
@@ -113,13 +142,18 @@
   <div id="game-wrapper">
     <div id="game-container"></div>
   </div>
-  <div id="touch-controls">
-    <div id="joystick-base">
-      <div id="joystick-knob"></div>
+  <div id="controls-bar">
+    <div id="controls-toggle-row">
+      <button id="controls-toggle-btn" type="button">Hide Controls</button>
     </div>
-    <div id="action-buttons">
-      <button class="action-btn" id="attack-btn">SLASH</button>
-      <button class="action-btn" id="ranged-btn">SHOOT</button>
+    <div id="touch-controls">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+      <div id="action-buttons">
+        <button class="action-btn" id="attack-btn">SLASH</button>
+        <button class="action-btn" id="ranged-btn">SHOOT</button>
+      </div>
     </div>
   </div>
   <script type="module" src="/src/main.ts"></script>

@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { GameScene } from './scenes/GameScene';
 import { TitleScene } from './scenes/TitleScene';
+import { initControlsVisibility } from './ControlsVisibility';
+
+initControlsVisibility();
 
 // Belt-and-suspenders pinch/double-tap-zoom prevention: the viewport
 // meta tag's user-scalable=no is enough on most browsers, but iOS

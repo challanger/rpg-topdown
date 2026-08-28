@@ -483,19 +483,11 @@ export class GameScene extends Phaser.Scene {
     this.heartPickups = this.physics.add.group({ allowGravity: false });
     this.physics.add.overlap(this.player, this.heartPickups, this.handleHeartPickupCollected, undefined, this);
 
-    // HUD is built right after the player, before any of the optional
-    // (enemy/door) setup below — so it's guaranteed to appear even on a
-    // map with no enemies or doors (e.g. the building interior).
-    this.add
-      .text(16, 16, 'Walk into a doorway to go inside', { fontSize: '14px', color: '#ffffff' })
-      .setScrollFactor(0)
-      .setDepth(10);
-
-    this.add.rectangle(12, 40, 3 * 36 + 8, 40, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
+    this.add.rectangle(12, 10, 3 * 18 + 8, 20, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
     for (let i = 0; i < 3; i++) {
       const heart = this.add
-        .image(16 + i * 36 + 18, 60, 'heart-full')
-        .setScale(1.5)
+        .image(8 + i * 18 + 18, 20, 'heart-full')
+        .setScale(0.5)
         .setScrollFactor(0)
         .setDepth(10);
       this.heartImages.push(heart);
@@ -505,10 +497,13 @@ export class GameScene extends Phaser.Scene {
     // Coin counter, below the hearts — shown everywhere, since
     // coinTotal now tracks progress toward the whole game's coins
     // rather than just what's on the current map.
-    this.add.rectangle(12, 88, 100, 32, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
-    this.add.image(30, 104, 'coin').setScrollFactor(0).setDepth(10);
+    this.add.rectangle(12, 38, 80, 20, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
+    this.add.image(26, 48, 'coin')
+      .setScrollFactor(0)
+      .setDepth(10)
+      .setScale(0.5);
     this.coinCountText = this.add
-      .text(46, 104, `${this.coinsCollected} / ${this.coinTotal}`, { fontSize: '16px', color: '#ffffff', fontStyle: 'bold' })
+      .text(40, 48, `${this.coinsCollected} / ${this.coinTotal}`, { fontSize: '12px', color: '#ffffff', fontStyle: 'bold' })
       .setOrigin(0, 0.5)
       .setScrollFactor(0)
       .setDepth(10);
