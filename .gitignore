@@ -1,1 +1,9 @@
 node_modules/*
+dist/
+
+# Tiled editor's per-user UI state (zoom, pan, open files) — not map content
+*.tiled-session
+
+# Claude Code's local, per-machine permission grants (and its atomic-write temp files)
+.claude/settings.local.json
+.claude/settings.local.json.tmp.*
