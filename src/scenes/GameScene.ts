@@ -1290,7 +1290,14 @@ export class GameScene extends Phaser.Scene {
 
     const velocity = facingIndicatorOffset(this.facing, RANGED_PROJECTILE_SPEED);
     const projectile = this.playerProjectiles.create(this.player.x, this.player.y, 'projectile') as Phaser.Physics.Arcade.Sprite;
-    projectile.setTint(RANGED_PROJECTILE_TINT);
+    // setTintFill, not setTint: the projectile texture's own pixels are
+    // gold/yellow, and setTint multiplies the tint against that existing
+    // color rather than replacing it — (85,198,255) blue × (255,202,40)
+    // gold nets a murky olive that all but disappears against the grass
+    // (worse once Phaser's FIT scaling shrinks it further on a small
+    // phone screen). setTintFill paints a flat, solid color instead,
+    // using the texture only as a shape/alpha mask.
+    projectile.setTintFill(RANGED_PROJECTILE_TINT);
     projectile.setVelocity(velocity.x, velocity.y);
     this.playSound('arrow', { volume: 0.4 });
 
