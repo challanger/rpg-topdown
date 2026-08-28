@@ -9,13 +9,22 @@
       margin: 0;
       padding: 0;
       background: #1d1d1d;
-      height: 100%;
+      min-height: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      /* flex-start, not center: with `center`, once the canvas plus the
+         touch-controls bar are taller than the viewport, the browser
+         has no way to scroll to the negative offset needed to reveal
+         the clipped top of the canvas (that's where the heart/wood HUD
+         live) — so overflow has to spill downward instead, where it's
+         reachable by scrolling. */
+      justify-content: flex-start;
       align-items: center;
       overscroll-behavior: none;
       touch-action: none;
+    }
+    body {
+      overflow-y: auto;
     }
     #game-wrapper {
       box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);

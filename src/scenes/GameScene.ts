@@ -268,6 +268,10 @@ export class GameScene extends Phaser.Scene {
     this.load.image('canoe', 'assets/canoe.png');
     this.load.image('paddles', 'assets/paddles.png');
     this.load.image('bookshelf', 'assets/bookshelf.png');
+    this.load.image('bed', 'assets/bed.png');
+    this.load.image('couch', 'assets/couch.png');
+    this.load.image('table', 'assets/table.png');
+    this.load.image('chair', 'assets/chair.png');
     this.load.image('npc', 'assets/npc.png');
     this.load.image('cactus', 'assets/cactus.png');
     this.load.image('guardian', 'assets/guardian.png');
