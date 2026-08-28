@@ -1,0 +1,51 @@
+import Phaser from 'phaser';
+import { GameScene } from './scenes/GameScene';
+import { TitleScene } from './scenes/TitleScene';
+
+// Belt-and-suspenders pinch/double-tap-zoom prevention: the viewport
+// meta tag's user-scalable=no is enough on most browsers, but iOS
+// Safari specifically has ignored that (for accessibility reasons)
+// since iOS 10 — so the page can still zoom via a pinch or a fast
+// double-tap regardless of what the meta tag says. These listeners
+// block it at the gesture level instead, which iOS does respect.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('gesturechange', (e) => e.preventDefault());
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  },
+  { passive: false }
+);
+let lastTouchEndAt = 0;
+document.addEventListener(
+  'touchend',
+  (e) => {
+    const now = Date.now();
+    if (now - lastTouchEndAt <= 300) e.preventDefault();
+    lastTouchEndAt = now;
+  },
+  false
+);
+
+const config: Phaser.Types.Core.GameConfig = {
+  type: Phaser.AUTO,
+  width: 800,
+  height: 600,
+  parent: 'game-container',
+  backgroundColor: '#3f6b3f',
+  physics: {
+    default: 'arcade',
+    arcade: {
+      gravity: { x: 0, y: 0 }, // top-down: no gravity, unlike the sidescroller
+      debug: false
+    }
+  },
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH
+  },
+  scene: [TitleScene, GameScene]
+};
+
+new Phaser.Game(config);

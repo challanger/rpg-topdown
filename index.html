@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RPG Field</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #1d1d1d;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+    #game-wrapper {
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      max-width: 100vw;
+    }
+    #game-container {
+      display: block;
+      line-height: 0;
+    }
+
+    /* On-screen controls: joystick on the left, the two attack buttons
+       stacked on the right, in their own bar below the canvas so they
+       never cover the gameplay area. */
+    #touch-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 800px;
+      padding: 16px 28px;
+      box-sizing: border-box;
+      background: #262626;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #joystick-base {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.10);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #joystick-knob {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      left: 50%;
+      top: 50%;
+      margin-left: -26px;
+      margin-top: -26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+    }
+    #action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .action-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 13px;
+      font-family: sans-serif;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    #attack-btn {
+      background: rgba(220, 60, 50, 0.25);
+      border: 2px solid rgba(255, 120, 100, 0.7);
+    }
+    #attack-btn.active {
+      background: rgba(220, 60, 50, 0.55);
+    }
+    #ranged-btn {
+      background: rgba(60, 130, 220, 0.25);
+      border: 2px solid rgba(110, 170, 255, 0.7);
+    }
+    #ranged-btn.active {
+      background: rgba(60, 130, 220, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <div id="game-container"></div>
+  </div>
+  <div id="touch-controls">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+    <div id="action-buttons">
+      <button class="action-btn" id="attack-btn">SLASH</button>
+      <button class="action-btn" id="ranged-btn">SHOOT</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
