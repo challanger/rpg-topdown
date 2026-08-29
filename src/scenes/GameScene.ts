@@ -14,6 +14,7 @@ import { propsToMap } from '../logic/tiledProps';
 import { doorTargetFromProperties } from '../logic/doors';
 import { isWithinAttackRange } from '../logic/attack';
 import { nextGuardianState, GuardianState } from '../logic/guardian';
+import type { HudState } from './HudScene';
 
 // Gameplay tuning — behavior, not layout. Everything about *where things
 // are* (walls, trees, enemy spawns/patrol range, doors, spawn points)
@@ -173,12 +174,10 @@ export class GameScene extends Phaser.Scene {
   private healthUnits = MAX_HEALTH_UNITS;
   private lastDamageAt = -Infinity;
   private knockbackUntil = -Infinity;
-  private heartImages: Phaser.GameObjects.Image[] = [];
 
   private coins!: Phaser.Physics.Arcade.Group;
   private coinsCollected = 0;
   private coinTotal = 0;
-  private coinCountText!: Phaser.GameObjects.Text;
   /** Coin names collected so far this run — persists across door transitions (see doors' target data in handleDoorOverlap), reset only on a fresh run. */
   private collectedCoinNames = new Set<string>();
 
@@ -186,13 +185,11 @@ export class GameScene extends Phaser.Scene {
   private heartPickups!: Phaser.Physics.Arcade.Group;
 
   private woodCount = 0;
-  private woodCountText!: Phaser.GameObjects.Text;
   /** Tree names chopped down so far this run — same persistence pattern as collectedCoinNames. */
   private choppedTreeNames = new Set<string>();
 
   private rocks!: Phaser.Physics.Arcade.StaticGroup;
   private stoneCount = 0;
-  private stoneCountText!: Phaser.GameObjects.Text;
   /** Rock names chopped down so far this run — same persistence pattern as choppedTreeNames. */
   private choppedRockNames = new Set<string>();
 
@@ -302,7 +299,6 @@ export class GameScene extends Phaser.Scene {
     this.lastAttackAt = -Infinity;
     this.lastRangedAt = -Infinity;
     this.healthUnits = this.pendingHealthUnits ?? MAX_HEALTH_UNITS;
-    this.heartImages = [];
     this.collectedCoinNames = new Set(this.pendingCollectedCoinNames);
     this.woodCount = this.pendingWoodCount ?? 0;
     this.choppedTreeNames = new Set(this.pendingChoppedTreeNames);
@@ -482,53 +478,16 @@ export class GameScene extends Phaser.Scene {
     this.heartPickups = this.physics.add.group({ allowGravity: false });
     this.physics.add.overlap(this.player, this.heartPickups, this.handleHeartPickupCollected, undefined, this);
 
-    this.add.rectangle(12, 10, 3 * 18 + 8, 20, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
-    for (let i = 0; i < 3; i++) {
-      const heart = this.add
-        .image(8 + i * 18 + 18, 20, 'heart-full')
-        .setScale(0.5)
-        .setScrollFactor(0)
-        .setDepth(10);
-      this.heartImages.push(heart);
+    // The hearts/coin/wood/stone readout lives in its own always-on-top
+    // scene (HudScene) rather than here, so it survives this scene's
+    // scene.restart() (door transitions, game over, level complete)
+    // instead of flickering through a rebuild every time. Launched only
+    // once — it's still running from a prior create() on every restart
+    // after the first.
+    if (!this.scene.isActive('HudScene')) {
+      this.scene.launch('HudScene');
     }
-    this.updateHeartsUI();
-
-    // Coin counter, below the hearts — shown everywhere, since
-    // coinTotal now tracks progress toward the whole game's coins
-    // rather than just what's on the current map.
-    this.add.rectangle(12, 38, 80, 20, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
-    this.add.image(26, 48, 'coin')
-      .setScrollFactor(0)
-      .setDepth(10)
-      .setScale(0.5);
-    this.coinCountText = this.add
-      .text(40, 48, `${this.coinsCollected} / ${this.coinTotal}`, { fontSize: '12px', color: '#ffffff', fontStyle: 'bold' })
-      .setOrigin(0, 0.5)
-      .setScrollFactor(0)
-      .setDepth(10);
-
-    // Wood counter, top-right — right-aligned off the current canvas
-    // width so it stays in the corner regardless of the game's
-    // configured resolution (the preview build runs at a different
-    // size than the full project).
-    const woodPanelWidth = 84;
-    const woodPanelX = this.scale.width - 12 - woodPanelWidth;
-    this.add.rectangle(woodPanelX, 16, woodPanelWidth, 32, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
-    this.add.image(woodPanelX + 18, 32, 'wood').setScrollFactor(0).setDepth(10);
-    this.woodCountText = this.add
-      .text(woodPanelX + 34, 32, `${this.woodCount}`, { fontSize: '16px', color: '#ffffff', fontStyle: 'bold' })
-      .setOrigin(0, 0.5)
-      .setScrollFactor(0)
-      .setDepth(10);
-
-    // Stone counter, right below the wood counter.
-    this.add.rectangle(woodPanelX, 56, woodPanelWidth, 32, 0x000000, 0.35).setOrigin(0, 0).setScrollFactor(0).setDepth(9);
-    this.add.image(woodPanelX + 18, 72, 'stone').setScrollFactor(0).setDepth(10);
-    this.stoneCountText = this.add
-      .text(woodPanelX + 34, 72, `${this.stoneCount}`, { fontSize: '16px', color: '#ffffff', fontStyle: 'bold' })
-      .setOrigin(0, 0.5)
-      .setScrollFactor(0)
-      .setDepth(10);
+    this.syncHud();
 
     // The player's own ranged shots — created before the enemies below
     // so an overlap with each can be wired up as soon as that enemy
@@ -1031,7 +990,7 @@ export class GameScene extends Phaser.Scene {
     coin.body.enable = false; // stop it triggering this overlap again mid-tween
     this.collectedCoinNames.add(coin.name);
     this.coinsCollected = this.collectedCoinNames.size;
-    this.coinCountText?.setText(`${this.coinsCollected} / ${this.coinTotal}`);
+    this.syncHud();
 
     this.tweens.add({
       targets: coin,
@@ -1071,7 +1030,7 @@ export class GameScene extends Phaser.Scene {
     this.lastDamageAt = this.time.now;
 
     this.healthUnits = applyDamage(this.healthUnits, 1);
-    this.updateHeartsUI();
+    this.syncHud();
     this.playSound('hit', { volume: 0.5 });
 
     this.player.setTintFill(0xffffff);
@@ -1204,7 +1163,7 @@ export class GameScene extends Phaser.Scene {
     if (!pickup.active) return;
     pickup.destroy();
     this.healthUnits = applyHealing(this.healthUnits, HEART_HEAL_UNITS, MAX_HEALTH_UNITS);
-    this.updateHeartsUI();
+    this.syncHud();
     this.playSound('hit', { volume: 0.3 });
   }
 
@@ -1233,7 +1192,7 @@ export class GameScene extends Phaser.Scene {
     tree.body!.enable = false;
     this.choppedTreeNames.add(tree.name);
     this.woodCount += 1;
-    this.woodCountText.setText(`${this.woodCount}`);
+    this.syncHud();
     this.playSound('hit', { volume: 0.4 });
 
     this.tweens.add({
@@ -1264,7 +1223,7 @@ export class GameScene extends Phaser.Scene {
     rock.body!.enable = false;
     this.choppedRockNames.add(rock.name);
     this.stoneCount += 1;
-    this.stoneCountText.setText(`${this.stoneCount}`);
+    this.syncHud();
     this.playSound('hit', { volume: 0.4 });
 
     this.tweens.add({
@@ -1465,7 +1424,7 @@ export class GameScene extends Phaser.Scene {
 
   private confirmBuildBridge(site: BridgeSite): void {
     this.woodCount -= BRIDGE_COST_WOOD;
-    this.woodCountText.setText(`${this.woodCount}`);
+    this.syncHud();
     this.builtBridgeNames.add(site.name);
     this.revealBridgeTiles(site);
     site.markerGraphics?.destroy();
@@ -1534,10 +1493,19 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private updateHeartsUI(): void {
-    this.heartImages.forEach((heart, i) => {
-      heart.setTexture(heartKeyForSlot(this.healthUnits, i));
-    });
+  /** The current snapshot HudScene mirrors — pulled once when it launches, then pushed on every change via syncHud(). */
+  getHudSnapshot(): HudState {
+    return {
+      healthUnits: this.healthUnits,
+      coinsCollected: this.coinsCollected,
+      coinTotal: this.coinTotal,
+      woodCount: this.woodCount,
+      stoneCount: this.stoneCount
+    };
+  }
+
+  private syncHud(): void {
+    this.events.emit('hud-update', this.getHudSnapshot());
   }
 
   /** Freezes the action, shows a "Game Over" overlay, and restarts back at the field's default spawn. */

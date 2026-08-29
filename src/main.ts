@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GameScene } from './scenes/GameScene';
 import { TitleScene } from './scenes/TitleScene';
+import { HudScene } from './scenes/HudScene';
 import { initControlsVisibility } from './ControlsVisibility';
 
 initControlsVisibility();
@@ -48,7 +49,7 @@ const config: Phaser.Types.Core.GameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
-  scene: [TitleScene, GameScene]
+  scene: [TitleScene, GameScene, HudScene]
 };
 
 new Phaser.Game(config);
