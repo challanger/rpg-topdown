@@ -20,6 +20,13 @@ import type { HudState } from './HudScene';
 // are* (walls, trees, enemy spawns/patrol range, doors, spawn points)
 // comes from the Tiled maps (public/assets/field.json, building.json)
 // instead — see the "Maps" section of README.md.
+/** What Phaser's arcade collide/overlap callbacks hand back for each side — a sprite, a raw body, or a tile. Handlers here only ever receive sprites and cast accordingly. */
+type ArcadeCallbackObject =
+  | Phaser.Types.Physics.Arcade.GameObjectWithBody
+  | Phaser.Physics.Arcade.Body
+  | Phaser.Physics.Arcade.StaticBody
+  | Phaser.Tilemaps.Tile;
+
 const PLAYER_SPEED = 190;
 const ENEMY_PATROL_SPEED = 55;
 const ENEMY_HALF_SIZE = 16; // insets the patrol zone so the enemy's whole body (32px sprite) stays inside it
@@ -592,7 +599,7 @@ export class GameScene extends Phaser.Scene {
 
     this.projectiles = this.physics.add.group();
     this.physics.add.overlap(this.player, this.projectiles, this.handleProjectileHit, undefined, this);
-    const destroyProjectile = (proj: Phaser.Types.Physics.Arcade.GameObjectWithBody) => {
+    const destroyProjectile = (proj: ArcadeCallbackObject) => {
       (proj as Phaser.Physics.Arcade.Sprite).destroy();
     };
     // Both the turret's and the player's shots fly over water (the
@@ -600,8 +607,8 @@ export class GameScene extends Phaser.Scene {
     // of them to begin with) — a processCallback returning false skips
     // collision resolution for just that one tile type, while walls,
     // rock, trees, and props still stop them as normal.
-    const skipWaterTiles = (_proj: Phaser.Types.Physics.Arcade.GameObjectWithBody, tile: Phaser.Tilemaps.Tile) =>
-      tile.index !== WATER_TILE_INDEX;
+    const skipWaterTiles = (_proj: ArcadeCallbackObject, tile: ArcadeCallbackObject) =>
+      (tile as Phaser.Tilemaps.Tile).index !== WATER_TILE_INDEX;
     this.physics.add.collider(this.projectiles, structuresLayer, destroyProjectile, skipWaterTiles, this);
     this.physics.add.collider(this.projectiles, this.trees, destroyProjectile);
     this.physics.add.collider(this.projectiles, this.props, destroyProjectile);
@@ -965,8 +972,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handleProjectileHit(
-    _playerObj: Phaser.Types.Physics.Arcade.GameObjectWithBody,
-    projectileObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
+    _playerObj: ArcadeCallbackObject,
+    projectileObj: ArcadeCallbackObject
   ): void {
     (projectileObj as Phaser.Physics.Arcade.Sprite).destroy();
     this.damagePlayer();
@@ -974,8 +981,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Collects a coin: removes it with a little pop, updates the counter, and checks for level completion. */
   private handleCoinCollected(
-    _playerObj: Phaser.Types.Physics.Arcade.GameObjectWithBody,
-    coinObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
+    _playerObj: ArcadeCallbackObject,
+    coinObj: ArcadeCallbackObject
   ): void {
     const coin = coinObj as Phaser.Physics.Arcade.Sprite;
     if (!coin.active || !coin.body) return;
@@ -1005,8 +1012,8 @@ export class GameScene extends Phaser.Scene {
    * knocks the player back away from whichever enemy they touched.
    */
   private handlePlayerEnemyContact(
-    _playerObj: Phaser.Types.Physics.Arcade.GameObjectWithBody,
-    enemyObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
+    _playerObj: ArcadeCallbackObject,
+    enemyObj: ArcadeCallbackObject
   ): void {
     const enemy = enemyObj as Phaser.Physics.Arcade.Sprite;
     this.damagePlayer({ x: enemy.x, y: enemy.y });
@@ -1149,8 +1156,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Collects a dropped heart: removes it and restores health (no-op, health-wise, if already full — but the pickup still disappears). */
   private handleHeartPickupCollected(
-    _playerObj: Phaser.Types.Physics.Arcade.GameObjectWithBody,
-    pickupObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
+    _playerObj: ArcadeCallbackObject,
+    pickupObj: ArcadeCallbackObject
   ): void {
     const pickup = pickupObj as Phaser.Physics.Arcade.Sprite;
     if (!pickup.active) return;
@@ -1251,8 +1258,8 @@ export class GameScene extends Phaser.Scene {
 
   /** A player-fired shot hit an enemy: destroys the shot and defeats that enemy, same as a landed slash. */
   private handlePlayerProjectileHitEnemy(
-    projectileObj: Phaser.Types.Physics.Arcade.GameObjectWithBody,
-    enemyObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
+    projectileObj: ArcadeCallbackObject,
+    enemyObj: ArcadeCallbackObject
   ): void {
     const projectile = projectileObj as Phaser.Physics.Arcade.Sprite;
     const enemy = enemyObj as Phaser.Physics.Arcade.Sprite;

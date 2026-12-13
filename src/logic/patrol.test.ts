@@ -4,7 +4,7 @@ import { patrolBoundsFromZone, nextPatrolVelocity, clampToPatrolBounds } from '.
 describe('patrolBoundsFromZone', () => {
   it('insets the zone by the sprite half-size on every side', () => {
     const bounds = patrolBoundsFromZone(100, 200, 300, 120, 16, 16);
-    expect(bounds).toEqual({ left: 116, right: 384, top: 216, bottom: 288 });
+    expect(bounds).toEqual({ left: 116, right: 384, top: 216, bottom: 304 });
   });
 });
 
