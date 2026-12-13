@@ -9,7 +9,7 @@ game actually loads, and either file can also be opened directly in Tiled
 import json
 
 TILE = 32
-GRASS, WALL, FLOOR, ROCK, WATER, BRIDGE, SAND, FENCE, PATH, FOREST = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10  # tileset.png tile GIDs (firstgid=1)
+GRASS, WALL, FLOOR, ROCK, WATER, BRIDGE, SAND, FENCE, PATH, FOREST, FENCE_V, FENCE_J = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12  # tileset.png tile GIDs (firstgid=1)
 
 
 def base_map(width, height, layers, obj_id_start, music=None):
@@ -33,12 +33,12 @@ def base_map(width, height, layers, obj_id_start, music=None):
                 "firstgid": 1,
                 "name": "tileset",
                 "image": "tileset.png",
-                "imagewidth": 320,
+                "imagewidth": 384,
                 "imageheight": 32,
                 "tilewidth": TILE,
                 "tileheight": TILE,
-                "tilecount": 10,
-                "columns": 10,
+                "tilecount": 12,
+                "columns": 12,
                 "margin": 0,
                 "spacing": 0,
             }
@@ -143,8 +143,8 @@ for y in range(OH):
 # ---- Tutorial area (tile coords; see comments per section) ----
 # Sections are 10x10 rooms divided by fences; each exit is a 2-tile gap
 # plugged by two "Gate" trees that must be chopped down.
-#   S2 (attack) | S3 (shoot) | S4 (talk)        y 42..51
-#   S1 (start)  | garden     | S5 (bridge) ~~~  y 53..62   (~~~ = river x 33..35)
+#   S2 (attack) | S3 (shoot, 15 wide so the sign is out of turret range) | talk+bridge (x 28..32, y 42..62)
+#   S1 (start)  | garden (x 12..26, y 53..62)                          |                ~~~  (~~~ = river x 33..35)
 TUT_X1, TUT_Y1 = 0, 41           # top-left of the tutorial block (incl. walls)
 RIVER_X = range(33, 36)
 for x in range(0, 33):
@@ -157,26 +157,25 @@ for y in range(41, OH - 1):
 def fence_row(y, x0, x1, gaps=()):
     for x in range(x0, x1 + 1):
         if x not in gaps:
-            put(structures, x, y, FENCE)
+            put(structures, x, y, FENCE)  # horizontal-run tile
 
 
 def fence_col(x, y0, y1, gaps=()):
     for y in range(y0, y1 + 1):
         if y not in gaps:
-            put(structures, x, y, FENCE)
+            put(structures, x, y, FENCE_V)  # vertical-run tile
 
 
-fence_row(52, 1, 32, gaps=(5, 6, 27, 28))         # S1<->S2 gap, S4<->S5 gap
+fence_row(52, 1, 26, gaps=(5, 6))                 # S1<->S2 gap; S3 and the garden are closed off
 fence_col(11, 42, 51, gaps=(46, 47))              # S2<->S3
 fence_col(11, 53, 62)                             # S1 | garden (closed)
-fence_col(22, 42, 51, gaps=(46, 47))              # S3<->S4
-fence_col(22, 53, 62, gaps=(57, 58))              # garden | S5 (optional bonus gate)
-put(structures, 11, 52, FENCE)
-put(structures, 22, 52, FENCE)
+fence_col(27, 42, 62, gaps=(46, 47, 57, 58))      # S3 | talk+bridge area (gate at 46-47), garden | bridge area (optional bonus gate at 57-58)
+put(structures, 11, 52, FENCE_J)
+put(structures, 27, 52, FENCE_J)
 
-# S3's pond (arrows fly over water; the player can walk around it via the top/bottom rows)
+# S3's pond, right in front of the turret (24, 46) so it stays in view across the water; arrows fly over water and the player can walk around via the top/bottom rows
 for y in range(43, 50):
-    for x in (15, 16):
+    for x in (21, 22):
         put(structures, x, y, WATER)
 
 # Dirt path leading east from the bridge landing
@@ -220,9 +219,8 @@ place("overworldDoorSpawn", "spawnPoint", 70, 50)  # placeholder until villages 
 for name, cells in [
     ("GateS1", [(5, 52), (6, 52)]),
     ("GateS2", [(11, 46), (11, 47)]),
-    ("GateS3", [(22, 46), (22, 47)]),
-    ("GateS4", [(27, 52), (28, 52)]),
-    ("GateBonus", [(22, 57), (22, 58)]),
+    ("GateS3", [(27, 46), (27, 47)]),
+    ("GateBonus", [(27, 57), (27, 58)]),
 ]:
     for i, (tx, ty) in enumerate(cells, start=1):
         place(f"{name}_{i}", "tree", tx, ty)
@@ -234,18 +232,18 @@ objects.append(obj(ids.next(), "TutorialBridge", "bridgeSite", *bridge_px))
 place("SignMove", "sign", 7, 59, {"text": "Welcome! Move with the arrow keys / WASD (or the joystick). SLASH (Space) chops the trees blocking the gate."})
 place("SignSlash", "sign", 8, 50, {"text": "Enemies hurt on contact. SLASH them (Space) to defeat them. Hearts sometimes drop."})
 place("SignShoot", "sign", 13, 49, {"text": "SHOOT (F or the blue button) fires an arrow. Turrets fire back - take them out from range!"})
-place("SignTalk", "sign", 25, 50, {"text": "Walk up to a person to talk to them - they often have hints."})
-place("TutorialNPC", "npc", 27, 46, {"text": "Hello, traveler! Gather 3 wood from trees, then build a bridge over the river to leave the welcome area.", "hideWhenBuilt": "TutorialBridge"})
-place("SignBridge", "sign", 30, 56, {"text": "Stand on the dashed marker to build a bridge (3 wood). Chop more trees if you're short!"})
-place("SignBonus", "sign", 24, 58, {"text": "A hidden garden! Chop the trees to the west for a few bonus coins."})
+place("SignTalk", "sign", 29, 50, {"text": "Walk up to a person to talk to them - they often have hints."})
+place("TutorialNPC", "npc", 30, 46, {"text": "Welcome, traveler! To leave this area you'll need to build a bridge. Chop trees to collect 3 wood, then stand on the dashed marker by the river.", "hideWhenBuilt": "TutorialBridge"})
+place("SignBonus", "sign", 29, 60, {"text": "A hidden garden! Chop the trees to the west for a few bonus coins."})
 
 # Enemies
 place("TutorialPatrol", "enemySpawn", 5, 45, {"kind": "patrol", "zone": "TutorialPatrolZone"})
 objects.append(obj(ids.next(), "TutorialPatrolZone", "patrolZone", 2 * TILE, 43 * TILE, 8 * TILE, 5 * TILE))
-place("TutorialTurret", "enemySpawn", 19, 46, {"kind": "turret"})
+# Far east of S3: the entrance sign (13, 49) is ~11 tiles away, outside the turret's ~8 tile range.
+place("TutorialTurret", "enemySpawn", 24, 46, {"kind": "turret"})
 
 # Extra trees for wood inside the sections (gates alone give 8)
-for i, (tx, ty) in enumerate([(2, 55), (9, 55), (3, 51), (18, 43), (20, 50), (30, 44), (24, 43), (31, 60), (25, 61)], start=1):
+for i, (tx, ty) in enumerate([(2, 55), (9, 55), (3, 51), (14, 43), (22, 50), (30, 43), (25, 43), (31, 56), (25, 61)], start=1):
     assert not solid(tx, ty), f"Tree{i} on a solid tile"
     place(f"Tree{i}", "tree", tx, ty)
 
@@ -256,7 +254,7 @@ for i, (tx, ty) in enumerate([(9, 61), (13, 51), (20, 44), (31, 53)], start=1):
 
 # Tutorial coins: one behind S3's pond, three in the bonus garden
 coin_n = 0
-for tx, ty in [(20, 43), (14, 55), (18, 59), (20, 55)]:
+for tx, ty in [(20, 43), (14, 55), (18, 59), (22, 55)]:
     coin_n += 1
     place(f"Coin{coin_n + 1}", "coin", tx, ty)  # Coin1 lives in the building interior
 

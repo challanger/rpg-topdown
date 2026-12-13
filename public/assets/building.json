@@ -17,12 +17,12 @@
       "firstgid": 1,
       "name": "tileset",
       "image": "tileset.png",
-      "imagewidth": 320,
+      "imagewidth": 384,
       "imageheight": 32,
       "tilewidth": 32,
       "tileheight": 32,
-      "tilecount": 10,
-      "columns": 10,
+      "tilecount": 12,
+      "columns": 12,
       "margin": 0,
       "spacing": 0
     }

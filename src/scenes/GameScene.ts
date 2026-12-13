@@ -12,6 +12,7 @@ import {
 } from '../logic/movement';
 import { propsToMap } from '../logic/tiledProps';
 import { keepAfterRegrow } from '../logic/resources';
+import { isInView } from '../logic/visibility';
 import { doorTargetFromProperties } from '../logic/doors';
 import { isWithinAttackRange } from '../logic/attack';
 import { nextGuardianState, GuardianState } from '../logic/guardian';
@@ -952,6 +953,10 @@ export class GameScene extends Phaser.Scene {
 
     if (this.time.now - this.sceneCreatedAt < ENEMY_FIRE_GRACE_MS) return;
 
+    // Only fire when the turret is on screen, so the player is never shot
+    // by something they can't see.
+    if (!isInView(turret.x, turret.y, this.cameras.main.worldView)) return;
+
     const lastFireAt = turret.getData('lastFireAt') as number;
     if (shouldTurretFire(distance, ENEMY2_RANGE, this.time.now, lastFireAt, ENEMY2_FIRE_COOLDOWN_MS)) {
       this.fireProjectile(turret, dx, dy);
@@ -1469,7 +1474,7 @@ export class GameScene extends Phaser.Scene {
   /** Draws a speech bubble sized to its text, with a downward tail, above (x, y). */
   private createSpeechBubble(x: number, y: number, message: string): Phaser.GameObjects.Container {
     const text = this.add
-      .text(0, 0, message, { fontSize: '11px', color: '#222222', align: 'center', wordWrap: { width: 190 } })
+      .text(0, 0, message, { fontSize: '16px', color: '#222222', align: 'center', wordWrap: { width: 250 } })
       .setOrigin(0.5);
     const width = text.width + 16;
     const height = text.height + 14;
