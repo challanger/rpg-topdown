@@ -38,6 +38,7 @@ const config: Phaser.Types.Core.GameConfig = {
   height: 600,
   parent: 'game-container',
   backgroundColor: '#3f6b3f',
+  render: { roundPixels: true },
   physics: {
     default: 'arcade',
     arcade: {
@@ -46,8 +47,11 @@ const config: Phaser.Types.Core.GameConfig = {
     }
   },
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH
+    // RESIZE makes the canvas track the window exactly (no letterboxing);
+    // scenes lay themselves out from this.scale.width/height and re-run
+    // that layout on the scale manager's 'resize' event.
+    mode: Phaser.Scale.RESIZE,
+    autoCenter: Phaser.Scale.NO_CENTER
   },
   scene: [TitleScene, GameScene, HudScene]
 };

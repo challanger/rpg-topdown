@@ -16,7 +16,12 @@ export function initControlsVisibility(): void {
   const toggleBtn = document.getElementById('controls-toggle-btn');
   if (!controls || !toggleBtn) return;
 
-  const stored = localStorage.getItem(STORAGE_KEY);
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // storage can be blocked (sandboxed frames, private modes) — fall back to the default
+  }
   let visible = stored === null ? isLikelyMobile() : stored === 'true';
 
   const apply = () => {
@@ -27,7 +32,11 @@ export function initControlsVisibility(): void {
 
   toggleBtn.addEventListener('click', () => {
     visible = !visible;
-    localStorage.setItem(STORAGE_KEY, String(visible));
+    try {
+      localStorage.setItem(STORAGE_KEY, String(visible));
+    } catch {
+      // not remembered across reloads, but the toggle still works
+    }
     apply();
   });
 }

@@ -47,24 +47,29 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(10);
 
-    // Wood/stone counters, top-right — right-aligned off the current
-    // canvas width so they stay in the corner regardless of the game's
-    // configured resolution.
+    // Wood/stone counters, top-right — a container pinned to the right
+    // edge of the canvas (children laid out in negative x from it), so a
+    // window resize only has to move the container.
     const woodPanelWidth = 84;
-    const woodPanelX = this.scale.width - 12 - woodPanelWidth;
-    this.add.rectangle(woodPanelX, 16, woodPanelWidth, 32, 0x000000, 0.35).setOrigin(0, 0).setDepth(9);
-    this.add.image(woodPanelX + 18, 32, 'wood').setDepth(10);
+    const woodPanelX = -12 - woodPanelWidth;
+    const rightHud = this.add.container(this.scale.width, 0).setDepth(9);
+    const onResize = (size: Phaser.Structs.Size) => rightHud.setX(size.width);
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+
+    rightHud.add(this.add.rectangle(woodPanelX, 16, woodPanelWidth, 32, 0x000000, 0.35).setOrigin(0, 0));
+    rightHud.add(this.add.image(woodPanelX + 18, 32, 'wood'));
     this.woodCountText = this.add
       .text(woodPanelX + 34, 32, '0', { fontSize: '16px', color: '#ffffff', fontStyle: 'bold' })
-      .setOrigin(0, 0.5)
-      .setDepth(10);
+      .setOrigin(0, 0.5);
+    rightHud.add(this.woodCountText);
 
-    this.add.rectangle(woodPanelX, 56, woodPanelWidth, 32, 0x000000, 0.35).setOrigin(0, 0).setDepth(9);
-    this.add.image(woodPanelX + 18, 72, 'stone').setDepth(10);
+    rightHud.add(this.add.rectangle(woodPanelX, 56, woodPanelWidth, 32, 0x000000, 0.35).setOrigin(0, 0));
+    rightHud.add(this.add.image(woodPanelX + 18, 72, 'stone'));
     this.stoneCountText = this.add
       .text(woodPanelX + 34, 72, '0', { fontSize: '16px', color: '#ffffff', fontStyle: 'bold' })
-      .setOrigin(0, 0.5)
-      .setDepth(10);
+      .setOrigin(0, 0.5);
+    rightHud.add(this.stoneCountText);
 
     const gameScene = this.scene.get('GameScene') as Phaser.Scene & { getHudSnapshot(): HudState };
     this.applyState(gameScene.getHudSnapshot());

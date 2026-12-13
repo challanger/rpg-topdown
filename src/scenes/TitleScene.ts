@@ -14,6 +14,12 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
 
+    // Layout is computed once from the canvas size, so rebuild it if the
+    // window is resized or the device rotates.
+    const onResize = () => this.scene.restart();
+    this.scale.once('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+
     this.add.rectangle(0, 0, width, height, 0x2d5a3d).setOrigin(0, 0);
 
     this.add.image(width / 2, height / 2 - 110, 'coin').setScale(2.2);

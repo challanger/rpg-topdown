@@ -695,17 +695,10 @@ export class GameScene extends Phaser.Scene {
     // the bounds out to (at least) the viewport's own size, centered on
     // the map. With bounds that size, centering the map is a valid,
     // unclamped camera position.
-    const camera = this.cameras.main;
-    const mapFitsOnScreen = this.worldWidth <= camera.width && this.worldHeight <= camera.height;
-    if (mapFitsOnScreen) {
-      const padX = (camera.width - this.worldWidth) / 2;
-      const padY = (camera.height - this.worldHeight) / 2;
-      camera.setBounds(-padX, -padY, this.worldWidth + padX * 2, this.worldHeight + padY * 2);
-      camera.centerOn(this.worldWidth / 2, this.worldHeight / 2);
-    } else {
-      camera.setBounds(0, 0, this.worldWidth, this.worldHeight);
-      camera.startFollow(this.player, true, 0.12, 0.12);
-    }
+    this.layoutCamera();
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.scale.on('resize', this.layoutCamera, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.layoutCamera, this));
 
     // Input: arrow keys + WASD to move, Space to slash, F to shoot,
     // plus the on-screen joystick and the two attack buttons.
@@ -1359,6 +1352,27 @@ export class GameScene extends Phaser.Scene {
       }
       site.wasInSite = inSite;
     }
+  }
+
+  /**
+   * Sizes the camera to the (full-window) canvas. Zoom grows in quarter
+   * steps once the window is bigger than the original 800x600 view, so
+   * sprites stay a sensible size on large screens instead of the map
+   * shrinking into a corner. The bounds are padded out to at least the
+   * visible area on each axis, centered on the map — so a map smaller
+   * than the view on an axis (the building interior, or the field on an
+   * ultrawide window) sits centered there, while larger axes scroll
+   * with the player. Runs at create() and again on every resize.
+   */
+  private layoutCamera(): void {
+    const camera = this.cameras.main;
+    const { width, height } = this.scale;
+    const zoom = Math.max(1, Math.floor(Math.min(width / 800, height / 600) * 4) / 4);
+    camera.setSize(width, height);
+    camera.setZoom(zoom);
+    const padX = Math.max(0, (width / zoom - this.worldWidth) / 2);
+    const padY = Math.max(0, (height / zoom - this.worldHeight) / 2);
+    camera.setBounds(-padX, -padY, this.worldWidth + padX * 2, this.worldHeight + padY * 2);
   }
 
   /** Shows the "build the bridge?" confirmation for a specific site, freezing gameplay until the player answers. */
