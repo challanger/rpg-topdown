@@ -56,4 +56,6 @@ const config: Phaser.Types.Core.GameConfig = {
   scene: [TitleScene, GameScene, HudScene]
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
+// Dev-only handle for automated checks (not shipped in production builds).
+if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;

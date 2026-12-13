@@ -11,6 +11,7 @@ import {
   Facing
 } from '../logic/movement';
 import { propsToMap } from '../logic/tiledProps';
+import { keepAfterRegrow } from '../logic/resources';
 import { doorTargetFromProperties } from '../logic/doors';
 import { isWithinAttackRange } from '../logic/attack';
 import { nextGuardianState, GuardianState } from '../logic/guardian';
@@ -18,7 +19,7 @@ import type { HudState } from './HudScene';
 
 // Gameplay tuning — behavior, not layout. Everything about *where things
 // are* (walls, trees, enemy spawns/patrol range, doors, spawn points)
-// comes from the Tiled maps (public/assets/field.json, building.json)
+// comes from the Tiled maps (public/assets/overworld.json, building.json)
 // instead — see the "Maps" section of README.md.
 /** What Phaser's arcade collide/overlap callbacks hand back for each side — a sprite, a raw body, or a tile. Handlers here only ever receive sprites and cast accordingly. */
 type ArcadeCallbackObject =
@@ -31,7 +32,7 @@ const PLAYER_SPEED = 190;
 const ENEMY_PATROL_SPEED = 55;
 const ENEMY_HALF_SIZE = 16; // insets the patrol zone so the enemy's whole body (32px sprite) stays inside it
 const MAX_HEALTH_UNITS = 6; // 3 hearts, 2 half-heart units each
-const TOTAL_COINS = 20; // fixed across the whole game, not derived per-map — coins are split across maps (9 field, 1 building, 10 desert), so "however many Coin objects this map has" would be wrong
+const TOTAL_COINS = 20; // fixed across the whole game, not derived per-map — coins are split across maps (19 overworld, 1 building), so "however many Coin objects this map has" would be wrong
 const DAMAGE_COOLDOWN_MS = 700; // brief invulnerability after taking a hit
 const KNOCKBACK_SPEED = 260;
 const KNOCKBACK_DURATION_MS = 150; // how long the knockback overrides movement input
@@ -79,7 +80,7 @@ const BRIDGE_GID = 6; // matches BRIDGE's GID in scripts/generate_maps.py's tile
 const BRIDGE_MARKER_DASH_LENGTH = 6;
 const BRIDGE_MARKER_GAP_LENGTH = 4;
 const BRIDGE_MARKER_EXTRA_TILES = 1; // extends the marker (and its walk-in trigger) this many tiles left/right of the actual bridge, so there's room to stand and reach it
-const DEFAULT_MAP_KEY = 'field';
+const DEFAULT_MAP_KEY = 'overworld';
 const DEFAULT_SPAWN_NAME = 'playerSpawn';
 
 interface SceneInitData {
@@ -212,8 +213,8 @@ export class GameScene extends Phaser.Scene {
   private bridgeSites: BridgeSite[] = [];
   private bridgeDialogOpen = false;
   private bridgeDialogElements: Phaser.GameObjects.GameObject[] = [];
-  private npcSpeechBubble?: Phaser.GameObjects.Container;
-  private npcPosition?: { x: number; y: number };
+  /** Talkers (NPCs and signs): a fixed spot plus a speech bubble shown only while the player is close. */
+  private talkers: { x: number; y: number; bubble?: Phaser.GameObjects.Container; hideWhenBuilt?: string }[] = [];
 
   private bgMusic?: Phaser.Sound.BaseSound;
   private levelMusicKey: string | null = null;
@@ -251,9 +252,8 @@ export class GameScene extends Phaser.Scene {
     // this lets create() switch between them (via scene.restart with
     // new init data) without a separate conditional-loading step.
     this.load.image('tileset', 'assets/tileset.png');
-    this.load.tilemapTiledJSON('field', 'assets/field.json');
+    this.load.tilemapTiledJSON('overworld', 'assets/overworld.json');
     this.load.tilemapTiledJSON('building', 'assets/building.json');
-    this.load.tilemapTiledJSON('desert', 'assets/desert.json');
 
     this.load.image('player', 'assets/player.png');
     this.load.image('facing-indicator', 'assets/facing-indicator.png');
@@ -276,6 +276,7 @@ export class GameScene extends Phaser.Scene {
     this.load.image('table', 'assets/table.png');
     this.load.image('chair', 'assets/chair.png');
     this.load.image('npc', 'assets/npc.png');
+    this.load.image('sign', 'assets/sign.png');
     this.load.image('cactus', 'assets/cactus.png');
     this.load.image('guardian', 'assets/guardian.png');
     this.load.image('fireball', 'assets/fireball.png');
@@ -315,8 +316,7 @@ export class GameScene extends Phaser.Scene {
     this.bridgeSites = [];
     this.bridgeDialogOpen = false;
     this.bridgeDialogElements = [];
-    this.npcSpeechBubble = undefined;
-    this.npcPosition = undefined;
+    this.talkers = [];
     this.coinsCollected = this.collectedCoinNames.size;
     this.coinTotal = 0;
     this.doorZones = [];
@@ -409,23 +409,27 @@ export class GameScene extends Phaser.Scene {
       body.updateFromGameObject();
     });
 
-    // --- NPC: a fixed character (visually the player, but on a green
-    // backdrop and with no facing-indicator arrow) — added to the same
-    // static group as props, so it gets the same "solid, player and
-    // projectiles collide with it" treatment for free. If the bridge
-    // hasn't been built yet, it gets a speech bubble suggesting one —
-    // shown only when the player is close by (see updateNpc()), not
-    // permanently.
-    const npcObj = byType('npc')[0];
-    if (npcObj) {
-      const npc = this.props.create(npcObj.x!, npcObj.y!, 'npc') as Phaser.Physics.Arcade.Sprite;
-      (npc.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
-      this.npcPosition = { x: npcObj.x!, y: npcObj.y! };
-      if (!this.builtBridgeNames.has('BridgeSite')) {
-        this.createNpcSpeechBubble(npcObj.x!, npcObj.y!);
-        this.npcSpeechBubble!.setVisible(false);
+    // --- NPCs and signs: fixed, solid characters/objects (added to the
+    // props static group, so the player and projectiles collide with
+    // them) with a speech bubble from their `text` property, shown only
+    // while the player is close by (see updateTalkers()). An optional
+    // `hideWhenBuilt` property names a bridge site; once that bridge
+    // exists the bubble is dropped.
+    [...byType('npc'), ...byType('sign')].forEach((talkerObj) => {
+      const texture = talkerObj.type === 'sign' ? 'sign' : 'npc';
+      const sprite = this.props.create(talkerObj.x!, talkerObj.y!, texture) as Phaser.Physics.Arcade.Sprite;
+      (sprite.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
+      const props = objectProperties(talkerObj);
+      const talker: GameScene['talkers'][number] = { x: talkerObj.x!, y: talkerObj.y! };
+      const hideWhenBuilt = typeof props.hideWhenBuilt === 'string' ? props.hideWhenBuilt : undefined;
+      talker.hideWhenBuilt = hideWhenBuilt;
+      const text = typeof props.text === 'string' ? props.text : '';
+      if (text && !(hideWhenBuilt && this.builtBridgeNames.has(hideWhenBuilt))) {
+        talker.bubble = this.createSpeechBubble(talkerObj.x!, talkerObj.y!, text);
+        talker.bubble.setVisible(false);
       }
-    }
+      this.talkers.push(talker);
+    });
 
     // --- Player, spawned at the requested (or default) spawn point ---
     const spawnPoints = byType('spawnPoint');
@@ -849,14 +853,16 @@ export class GameScene extends Phaser.Scene {
     this.playerProjectiles.getChildren().forEach(cleanupOffWorld);
 
     this.updateBridgeSites();
-    this.updateNpc();
+    this.updateTalkers();
   }
 
-  /** Shows the NPC's speech bubble only while the player is standing close to it (and the bridge is still unbuilt). */
-  private updateNpc(): void {
-    if (!this.npcSpeechBubble || !this.npcPosition) return;
-    const distance = Math.hypot(this.player.x - this.npcPosition.x, this.player.y - this.npcPosition.y);
-    this.npcSpeechBubble.setVisible(distance <= NPC_INTERACTION_RANGE);
+  /** Shows each talker's speech bubble only while the player is standing close to it. */
+  private updateTalkers(): void {
+    for (const talker of this.talkers) {
+      if (!talker.bubble) continue;
+      const distance = Math.hypot(this.player.x - talker.x, this.player.y - talker.y);
+      talker.bubble.setVisible(distance <= NPC_INTERACTION_RANGE);
+    }
   }
 
   /**
@@ -1287,7 +1293,7 @@ export class GameScene extends Phaser.Scene {
     // "gone forever" like the sidescroller-style persistence everything
     // else here uses. Wood/stone already collected isn't affected, only
     // which specific tree/rock objects respawn.
-    const exitingBuilding = this.mapKey === 'building' && target.mapKey === 'field';
+    const exitingBuilding = this.mapKey === 'building' && target.mapKey === DEFAULT_MAP_KEY;
 
     this.scene.restart({
       mapKey: target.mapKey,
@@ -1298,10 +1304,10 @@ export class GameScene extends Phaser.Scene {
       healthUnits: this.healthUnits,
       collectedCoinNames: Array.from(this.collectedCoinNames),
       woodCount: this.woodCount,
-      choppedTreeNames: exitingBuilding ? [] : Array.from(this.choppedTreeNames),
+      choppedTreeNames: exitingBuilding ? keepAfterRegrow(Array.from(this.choppedTreeNames)) : Array.from(this.choppedTreeNames),
       builtBridgeNames: Array.from(this.builtBridgeNames),
       stoneCount: this.stoneCount,
-      choppedRockNames: exitingBuilding ? [] : Array.from(this.choppedRockNames)
+      choppedRockNames: exitingBuilding ? keepAfterRegrow(Array.from(this.choppedRockNames)) : Array.from(this.choppedRockNames)
     });
   }
 
@@ -1450,41 +1456,37 @@ export class GameScene extends Phaser.Scene {
     this.revealBridgeTiles(site);
     site.markerGraphics?.destroy();
     site.markerHammer?.destroy();
-    // The NPC's bubble only ever concerns the field's own bridge — see
-    // where npcSpeechBubble is created, which checks this same name.
-    if (site.name === 'BridgeSite') {
-      this.npcSpeechBubble?.destroy();
-      this.npcSpeechBubble = undefined;
+    // Talkers tied to this bridge (hideWhenBuilt) stop talking about it.
+    for (const talker of this.talkers) {
+      if (talker.hideWhenBuilt === site.name) {
+        talker.bubble?.destroy();
+        talker.bubble = undefined;
+      }
     }
     this.closeBridgeDialog();
   }
 
-  /** Draws a small speech bubble with a downward tail above (x, y) — used by the NPC to suggest building the bridge. */
-  private createNpcSpeechBubble(x: number, y: number): void {
-    const width = 170;
-    const height = 40;
-    const bubbleY = y - 50;
+  /** Draws a speech bubble sized to its text, with a downward tail, above (x, y). */
+  private createSpeechBubble(x: number, y: number, message: string): Phaser.GameObjects.Container {
+    const text = this.add
+      .text(0, 0, message, { fontSize: '11px', color: '#222222', align: 'center', wordWrap: { width: 190 } })
+      .setOrigin(0.5);
+    const width = text.width + 16;
+    const height = text.height + 14;
+    const tail = 12;
 
     const graphics = this.add.graphics();
     graphics.fillStyle(0xffffff, 0.95);
     graphics.lineStyle(2, 0x333333, 1);
     graphics.fillRoundedRect(-width / 2, -height / 2, width, height, 8);
     graphics.strokeRoundedRect(-width / 2, -height / 2, width, height, 8);
-    graphics.fillTriangle(-8, height / 2 - 1, 8, height / 2 - 1, 0, height / 2 + 12);
-    graphics.strokeTriangle(-8, height / 2 - 1, 8, height / 2 - 1, 0, height / 2 + 12);
+    graphics.fillTriangle(-8, height / 2 - 1, 8, height / 2 - 1, 0, height / 2 + tail);
+    graphics.strokeTriangle(-8, height / 2 - 1, 8, height / 2 - 1, 0, height / 2 + tail);
 
-    const text = this.add
-      .text(0, 0, 'You should build a bridge!', {
-        fontSize: '11px',
-        color: '#222222',
-        align: 'center',
-        wordWrap: { width: width - 16 }
-      })
-      .setOrigin(0.5);
-
-    const container = this.add.container(x, bubbleY, [graphics, text]);
+    // Tail tip sits ~20px above the speaker's origin, whatever the bubble's height.
+    const container = this.add.container(x, y - 20 - tail - height / 2, [graphics, text]);
     container.setDepth(6);
-    this.npcSpeechBubble = container;
+    return container;
   }
 
   private closeBridgeDialog(): void {

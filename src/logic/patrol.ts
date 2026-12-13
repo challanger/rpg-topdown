@@ -7,7 +7,7 @@ export interface PatrolBounds {
 
 /**
  * Computes a patrol zone's usable bounds from a rectangle authored in the
- * map (see field.json's PatrolZone object), inset by half the patrolling
+ * map (see the PatrolZone objects in overworld.json), inset by half the patrolling
  * sprite's size so its whole body stays inside the zone rather than just
  * its center point.
  */

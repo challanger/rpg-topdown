@@ -1,6 +1,7 @@
 """
-Generates public/assets/field.json and public/assets/building.json — the two
-Tiled maps for the RPG. Kept as a standalone script (not run at build/runtime)
+Generates public/assets/overworld.json (the one big world: tutorial area,
+villages, forests, lake) and public/assets/building.json (the interior map).
+Run scripts/extend_tileset.py first if tileset.png lacks the fence/path tiles. Kept as a standalone script (not run at build/runtime)
 purely so the maps are reproducible; the committed JSON files are what the
 game actually loads, and either file can also be opened directly in Tiled
 (https://www.mapeditor.org) for hand-editing afterwards.
@@ -8,7 +9,7 @@ game actually loads, and either file can also be opened directly in Tiled
 import json
 
 TILE = 32
-GRASS, WALL, FLOOR, ROCK, WATER, BRIDGE, SAND = 1, 2, 3, 4, 5, 6, 7  # tileset.png tile GIDs (firstgid=1)
+GRASS, WALL, FLOOR, ROCK, WATER, BRIDGE, SAND, FENCE, PATH, FOREST = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10  # tileset.png tile GIDs (firstgid=1)
 
 
 def base_map(width, height, layers, obj_id_start, music=None):
@@ -32,12 +33,12 @@ def base_map(width, height, layers, obj_id_start, music=None):
                 "firstgid": 1,
                 "name": "tileset",
                 "image": "tileset.png",
-                "imagewidth": 224,
+                "imagewidth": 320,
                 "imageheight": 32,
                 "tilewidth": TILE,
                 "tileheight": TILE,
-                "tilecount": 7,
-                "columns": 7,
+                "tilecount": 10,
+                "columns": 10,
                 "margin": 0,
                 "spacing": 0,
             }
@@ -106,227 +107,207 @@ def obj(oid, name, otype, x, y, width=1, height=1, properties=None):
     return o
 
 
-# ============================= FIELD MAP =============================
-FW, FH = 40, 26  # tiles -> 1280 x 832 px
+import random
 
-ground = [GRASS] * (FW * FH)
+# ============================= OVERWORLD =============================
+# One big map, 96 x 64 tiles (3072 x 2048 px). The tutorial ("welcome
+# area") fills the bottom-left corner; the rest is open world that later
+# stages fill with three villages, forests and a lake (see the RESERVED
+# rectangles below, kept clear of scatter until then).
+OW, OH = 96, 64
 
-# Building footprint (tile coords): a solid wall rectangle with a
-# 2-tile-wide gap (the door) in its south wall — wide enough that a
-# full-size player body can pass through without its corners catching
-# on the adjacent wall tiles' colliders (a 1-tile gap is exactly the
-# player's width, which causes exactly that kind of snagging). Interior
-# tiles are walls too, since the player is teleported to the real
-# interior map the instant they touch the door gap — they never
-# actually stand "inside" this footprint.
-BX, BY, BW, BH = 22, 8, 6, 5  # x, y, width, height in tiles
-DOOR_COL = BX + BW // 2 - 1  # left of the two gap columns, centered on the south wall
-DOOR_ROW = BY + BH - 1
+# Tile-coordinate rectangles (x, y, w, h) reserved for later stages.
+RESERVED = {
+    "villageA": (44, 42, 24, 18),   # east of the tutorial bridge
+    "villageB": (36, 4, 26, 18),    # north-middle
+    "villageC": (70, 22, 22, 18),   # east
+    "lake": (4, 4, 26, 26),         # off village B's west side
+}
 
-structures = [0] * (FW * FH)  # 0 = empty cell (Tiled JSON convention; Phaser maps this to its own internal tile index -1 after parsing)
-for ty in range(BY, BY + BH):
-    for tx in range(BX, BX + BW):
-        if ty == DOOR_ROW and tx in (DOOR_COL, DOOR_COL + 1):
-            continue  # the doorway: no wall tile here (2 tiles wide)
-        structures[ty * FW + tx] = WALL
-
-# Rock border around the entire playable field, so it's visually obvious
-# where the world ends (in addition to the invisible physics bounds that
-# were already there) — same "wall = tiles in the Structures layer"
-# mechanism as the building, just ringing the whole map instead. The
-# top border has its own 4-tile gap at the top-middle leading north
-# into the desert map (see FieldNorthDoor below) — its own separate
-# crossing, not related to the river's corner-crossing gaps.
-NORTH_GAP_COLS = range(19, 23)
-for tx in range(FW):
-    if tx not in NORTH_GAP_COLS:
-        structures[0 * FW + tx] = ROCK
-    structures[(FH - 1) * FW + tx] = ROCK
-for ty in range(FH):
-    structures[ty * FW + 0] = ROCK
-    structures[ty * FW + (FW - 1)] = ROCK
-
-# River from the top border to the right border, cutting through the
-# upper-right corner at a clean 45-degree angle (one column over for
-# every one row down) — a straight diagonal line connecting a point on
-# the top edge to a point on the right edge, 3 tiles wide. Placed after
-# (so it overwrites) the rock border, which makes it look like the
-# river runs off the edge of the world at both ends rather than
-# stopping short of them.
-RIVER_TOP_COL = 28  # where the river meets the top border
-RIVER_WIDTH = 3
-RIVER_END_ROW = (FW - 1) - RIVER_TOP_COL  # where it reaches the right border, given the 45-degree slope
-RIVER_ROWS = range(0, RIVER_END_ROW + 1)
+ground = [GRASS] * (OW * OH)
+structures = [0] * (OW * OH)
 
 
-def river_start_col(row):
-    return RIVER_TOP_COL + row  # +1 column per +1 row = 45 degrees
+def put(layer, x, y, gid):
+    layer[y * OW + x] = gid
 
 
-for ty in RIVER_ROWS:
-    start_col = river_start_col(ty)
-    for w in range(RIVER_WIDTH):
-        col = start_col + w
-        if 0 <= col < FW:
-            structures[ty * FW + col] = WATER
+# World border
+for x in range(OW):
+    put(structures, x, 0, ROCK)
+    put(structures, x, OH - 1, ROCK)
+for y in range(OH):
+    put(structures, 0, y, ROCK)
+    put(structures, OW - 1, y, ROCK)
+
+# ---- Tutorial area (tile coords; see comments per section) ----
+# Sections are 10x10 rooms divided by fences; each exit is a 2-tile gap
+# plugged by two "Gate" trees that must be chopped down.
+#   S2 (attack) | S3 (shoot) | S4 (talk)        y 42..51
+#   S1 (start)  | garden     | S5 (bridge) ~~~  y 53..62   (~~~ = river x 33..35)
+TUT_X1, TUT_Y1 = 0, 41           # top-left of the tutorial block (incl. walls)
+RIVER_X = range(33, 36)
+for x in range(0, 33):
+    put(structures, x, 41, ROCK)                  # north wall
+for y in range(41, OH - 1):
+    for x in RIVER_X:
+        put(structures, x, y, WATER)              # east river, shared with the tutorial's east edge
 
 
-def in_river(col, row):
-    if row not in RIVER_ROWS:
-        return False
-    start_col = river_start_col(row)
-    return start_col <= col <= start_col + RIVER_WIDTH - 1
+def fence_row(y, x0, x1, gaps=()):
+    for x in range(x0, x1 + 1):
+        if x not in gaps:
+            put(structures, x, y, FENCE)
 
 
-# Bridge: NOT carved into the map at load time — the river stays solid
-# water here just like everywhere else along its length. Instead a
-# "bridgeSite" object (added below, alongside the other objects) marks
-# where a bridge *can* be built; GameScene shows a build prompt there
-# and only swaps these tiles (Structures cleared, Ground to wood
-# planks) once the player actually builds it. One row thick, the same
-# width as the river itself, is enough to cross once it exists, since
-# the row on either side of it is already open ground beyond the
-# river's diagonal band.
-BRIDGE_ROW = 5
-BRIDGE_START_COL = river_start_col(BRIDGE_ROW)
-bridge_px_x = BRIDGE_START_COL * TILE
-bridge_px_y = BRIDGE_ROW * TILE
-bridge_px_width = RIVER_WIDTH * TILE
+def fence_col(x, y0, y1, gaps=()):
+    for y in range(y0, y1 + 1):
+        if y not in gaps:
+            put(structures, x, y, FENCE)
 
 
-door_px_x = DOOR_COL * TILE
-door_px_y = DOOR_ROW * TILE
-door_px_width = TILE * 2
+fence_row(52, 1, 32, gaps=(5, 6, 27, 28))         # S1<->S2 gap, S4<->S5 gap
+fence_col(11, 42, 51, gaps=(46, 47))              # S2<->S3
+fence_col(11, 53, 62)                             # S1 | garden (closed)
+fence_col(22, 42, 51, gaps=(46, 47))              # S3<->S4
+fence_col(22, 53, 62, gaps=(57, 58))              # garden | S5 (optional bonus gate)
+put(structures, 11, 52, FENCE)
+put(structures, 22, 52, FENCE)
+
+# S3's pond (arrows fly over water; the player can walk around it via the top/bottom rows)
+for y in range(43, 50):
+    for x in (15, 16):
+        put(structures, x, y, WATER)
+
+# Dirt path leading east from the bridge landing
+for y in (57, 58):
+    for x in range(36, 46):
+        put(ground, x, y, PATH)
+
+# Forest floor (decor) behind the tutorial's north wall isn't needed yet.
+
+bridge_px = (33 * TILE, 57 * TILE, 3 * TILE, 2 * TILE)  # x, y, w, h — the river crossing out of the welcome area
 
 ids = ObjIdGen(1)
 objects = []
+used = []  # (x, y) centers of everything placed, for spacing checks
 
-# Spawn points
-objects.append(obj(ids.next(), "playerSpawn", "spawnPoint", 3 * TILE, 20 * TILE))
-objects.append(obj(ids.next(), "fieldDoorSpawn", "spawnPoint", door_px_x + door_px_width / 2, door_px_y + TILE * 1.5))
 
-# Door: leads into the building interior map (2 tiles wide, matching the gap)
-objects.append(obj(
-    ids.next(), "FieldDoor", "door", door_px_x, door_px_y, door_px_width, TILE,
-    properties={"targetMap": "building", "targetSpawn": "buildingSpawn"}
-))
+def center(tx, ty):
+    return tx * TILE + TILE / 2, ty * TILE + TILE / 2
 
-# Door: leads north into the desert map, through the gap in the top
-# border carved out above. hideVisual is set since this is a plain gap
-# in a rock wall between two outdoor areas, not a building threshold —
-# the door.png graphic (a wooden door) wouldn't make sense floating in
-# an open gap like this, even though the transition itself still works.
-north_door_px_x = NORTH_GAP_COLS.start * TILE
-north_door_px_width = len(NORTH_GAP_COLS) * TILE
-objects.append(obj(ids.next(), "fieldNorthSpawn", "spawnPoint", north_door_px_x + north_door_px_width / 2, TILE * 1.5))
-objects.append(obj(
-    ids.next(), "FieldNorthDoor", "door", north_door_px_x, 0, north_door_px_width, TILE,
-    properties={"targetMap": "desert", "targetSpawn": "desertSouthSpawn", "hideVisual": "true"}
-))
 
-# Canoe and paddles, outside now — leaning against the building's east
-# (right) wall rather than stored inside.
-objects.append(obj(ids.next(), "Canoe", "prop", (BX + BW) * TILE + 4, BY * TILE + 44, 96, 32, properties={"texture": "canoe"}))
-objects.append(obj(ids.next(), "Paddles", "prop", (BX + BW) * TILE + 14, BY * TILE + 84, 40, 40, properties={"texture": "paddles"}))
+def place(name, otype, tx, ty, props=None, w=1, h=1, min_sep=0, at_px=None):
+    px, py = at_px if at_px else center(tx, ty)
+    if min_sep:
+        for ux, uy in used:
+            assert ((ux - px) ** 2 + (uy - py) ** 2) ** 0.5 >= min_sep, f"{name} too close to another object"
+    used.append((px, py))
+    objects.append(obj(ids.next(), name, otype, px, py, w, h, props))
+    return px, py
 
-# Bridge site: where a bridge across the river can be built, once the
-# player has enough wood. See the "Bridge" comment above — nothing is
-# carved into the tile layers here; this object just marks the spot.
-objects.append(obj(ids.next(), "BridgeSite", "bridgeSite", bridge_px_x, bridge_px_y, bridge_px_width, TILE))
 
-# NPC standing north of the bridge — above the marker's own y-range
-# (rather than beside it), so its speech bubble (drawn further above
-# its head) never overlaps the bridge/marker itself. Still on the
-# near/walkable side of the river at this row.
-objects.append(obj(ids.next(), "RiverNPC", "npc", 950, 90))
+def solid(tx, ty):
+    return structures[ty * OW + tx] != 0
+
+
+# Spawns
+place("playerSpawn", "spawnPoint", 3, 60)
+place("overworldDoorSpawn", "spawnPoint", 70, 50)  # placeholder until villages have doors (stage 2)
+
+# Gates: two trees per 2-tile gap. Names start with "Gate" so they stay
+# chopped even when the resource-regrow rule fires (see logic/resources.ts).
+for name, cells in [
+    ("GateS1", [(5, 52), (6, 52)]),
+    ("GateS2", [(11, 46), (11, 47)]),
+    ("GateS3", [(22, 46), (22, 47)]),
+    ("GateS4", [(27, 52), (28, 52)]),
+    ("GateBonus", [(22, 57), (22, 58)]),
+]:
+    for i, (tx, ty) in enumerate(cells, start=1):
+        place(f"{name}_{i}", "tree", tx, ty)
+
+# Bridge out of the welcome area
+objects.append(obj(ids.next(), "TutorialBridge", "bridgeSite", *bridge_px))
+
+# Signs / NPC (text shown in a speech bubble when the player is close)
+place("SignMove", "sign", 7, 59, {"text": "Welcome! Move with the arrow keys / WASD (or the joystick). SLASH (Space) chops the trees blocking the gate."})
+place("SignSlash", "sign", 8, 50, {"text": "Enemies hurt on contact. SLASH them (Space) to defeat them. Hearts sometimes drop."})
+place("SignShoot", "sign", 13, 49, {"text": "SHOOT (F or the blue button) fires an arrow. Turrets fire back - take them out from range!"})
+place("SignTalk", "sign", 25, 50, {"text": "Walk up to a person to talk to them - they often have hints."})
+place("TutorialNPC", "npc", 27, 46, {"text": "Hello, traveler! Gather 3 wood from trees, then build a bridge over the river to leave the welcome area.", "hideWhenBuilt": "TutorialBridge"})
+place("SignBridge", "sign", 30, 56, {"text": "Stand on the dashed marker to build a bridge (3 wood). Chop more trees if you're short!"})
+place("SignBonus", "sign", 24, 58, {"text": "A hidden garden! Chop the trees to the west for a few bonus coins."})
 
 # Enemies
-objects.append(obj(ids.next(), "PatrolEnemy", "enemySpawn", 10 * TILE, 6 * TILE, properties={"kind": "patrol", "zone": "PatrolZone"}))
-objects.append(obj(ids.next(), "TurretEnemy", "enemySpawn", 30 * TILE, 18 * TILE, properties={"kind": "turret"}))
-# A second turret guards the far side of the bridge, in the little
-# pocket of land cut off by the river.
-objects.append(obj(ids.next(), "TurretEnemy2", "enemySpawn", 38 * TILE, 6 * TILE, properties={"kind": "turret"}))
-objects.append(obj(ids.next(), "PatrolZone", "patrolZone", 7 * TILE, 4 * TILE, 8 * TILE, 6 * TILE))
+place("TutorialPatrol", "enemySpawn", 5, 45, {"kind": "patrol", "zone": "TutorialPatrolZone"})
+objects.append(obj(ids.next(), "TutorialPatrolZone", "patrolZone", 2 * TILE, 43 * TILE, 8 * TILE, 5 * TILE))
+place("TutorialTurret", "enemySpawn", 19, 46, {"kind": "turret"})
 
-# Rainbow guardian: patrols a short band right at the near (south-west)
-# entrance of the bridge, clear of the water itself, guarding the
-# crossing. Its own patrolZone is named (rather than being "whichever
-# patrolZone object comes first", like the original patrol enemy still
-# is) so the two patrol-style enemies don't collide over which zone
-# belongs to which.
-objects.append(obj(ids.next(), "RainbowGuardian", "enemySpawn", 995, 176, properties={"kind": "guardian", "zone": "BridgeGuardZone"}))
-objects.append(obj(ids.next(), "BridgeGuardZone", "patrolZone", 940, 168, 110, 16))
+# Extra trees for wood inside the sections (gates alone give 8)
+for i, (tx, ty) in enumerate([(2, 55), (9, 55), (3, 51), (18, 43), (20, 50), (30, 44), (24, 43), (31, 60), (25, 61)], start=1):
+    assert not solid(tx, ty), f"Tree{i} on a solid tile"
+    place(f"Tree{i}", "tree", tx, ty)
 
-# Trees scattered around the open field, clear of the building, spawns,
-# and the patrol zone (validated below).
-tree_tiles = [
-    (2, 3), (5, 8), (8, 16), (6, 20), (12, 22), (16, 2), (18, 18),
-    (20, 3), (26, 6), (33, 9), (36, 15), (31, 22), (24, 20), (17, 12),
-    (37, 4), (2, 14),
-]
+# Rocks
+for i, (tx, ty) in enumerate([(9, 61), (13, 51), (20, 44), (31, 53)], start=1):
+    assert not solid(tx, ty), f"Rock{i} on a solid tile"
+    place(f"Rock{i}", "rock", tx, ty)
 
-PATROL_X, PATROL_Y, PATROL_W, PATROL_H = 7 * TILE, 4 * TILE, 8 * TILE, 6 * TILE
+# Tutorial coins: one behind S3's pond, three in the bonus garden
+coin_n = 0
+for tx, ty in [(20, 43), (14, 55), (18, 59), (20, 55)]:
+    coin_n += 1
+    place(f"Coin{coin_n + 1}", "coin", tx, ty)  # Coin1 lives in the building interior
+
+# ---- Open world: scattered trees, rocks and the remaining coins ----
+rng = random.Random(2024)
+TUTORIAL_RECT = (0, 40, 37, 24)
 
 
-def in_rect(px, py, rx, ry, rw, rh):
-    return rx <= px <= rx + rw and ry <= py <= ry + rh
+def in_tiles_rect(tx, ty, r, margin=0):
+    x, y, w, h = r
+    return x - margin <= tx < x + w + margin and y - margin <= ty < y + h + margin
 
 
-for i, (tx, ty) in enumerate(tree_tiles, start=1):
-    px, py = tx * TILE + TILE / 2, ty * TILE + TILE / 2
-    assert not in_rect(px, py, BX * TILE, BY * TILE, BW * TILE, BH * TILE), f"Tree{i} overlaps building"
-    assert not in_rect(px, py, PATROL_X, PATROL_Y, PATROL_W, PATROL_H), f"Tree{i} overlaps patrol zone"
-    assert not in_river(tx, ty), f"Tree{i} overlaps river"
-    objects.append(obj(ids.next(), f"Tree{i}", "tree", px, py))
-
-# 9 coins scattered across the open field (a 10th, Coin1, lives inside
-# the building instead — see TOTAL_COINS in GameScene.ts, which is why
-# the win condition uses a fixed count rather than "however many coin
-# objects are on the current map"). Clear of the building, patrol zone,
-# and river (validated below same as trees). Coin7 sits in the little
-# pocket beyond the river, only reachable via the bridge.
-coin_tiles = [
-    (9, 18), (14, 15), (19, 4), (25, 17),
-    (30, 22), (36, 2), (36, 11), (11, 23), (5, 11),
-]
-for i, (tx, ty) in enumerate(coin_tiles, start=2):
-    px, py = tx * TILE + TILE / 2, ty * TILE + TILE / 2
-    assert not in_rect(px, py, BX * TILE, BY * TILE, BW * TILE, BH * TILE), f"Coin{i} overlaps building"
-    assert not in_rect(px, py, PATROL_X, PATROL_Y, PATROL_W, PATROL_H), f"Coin{i} overlaps patrol zone"
-    assert not in_river(tx, ty), f"Coin{i} overlaps river"
-    objects.append(obj(ids.next(), f"Coin{i}", "coin", px, py))
-
-# Rocks scattered around the open field — obstacles/resources in their
-# own right now, rather than specifically guarding the door. Validated
-# against the building, patrol zone, river, and a minimum separation
-# from every object already placed above (trees, coins, spawns,
-# enemies, etc.), so none of them land on top of something else.
-rock_tiles = [
-    (7, 17), (16, 9), (32, 20), (10, 3), (38, 20), (4, 10), (28, 24), (18, 23),
-]
-MIN_ROCK_SEPARATION = 40
-for i, (tx, ty) in enumerate(rock_tiles, start=1):
-    px, py = tx * TILE + TILE / 2, ty * TILE + TILE / 2
-    assert not in_rect(px, py, BX * TILE, BY * TILE, BW * TILE, BH * TILE), f"Rock{i} overlaps building"
-    assert not in_rect(px, py, PATROL_X, PATROL_Y, PATROL_W, PATROL_H), f"Rock{i} overlaps patrol zone"
-    assert not in_river(tx, ty), f"Rock{i} overlaps river"
-    for existing in objects:
-        if "x" not in existing:
+def free_world_cell(margin_reserved=1):
+    for _ in range(10000):
+        tx, ty = rng.randrange(2, OW - 2), rng.randrange(2, OH - 2)
+        if solid(tx, ty) or ground[ty * OW + tx] == PATH:
             continue
-        dist = ((existing["x"] - px) ** 2 + (existing["y"] - py) ** 2) ** 0.5
-        assert dist >= MIN_ROCK_SEPARATION, f"Rock{i} too close to {existing['name']} (dist={dist:.1f})"
-    objects.append(obj(ids.next(), f"Rock{i}", "rock", px, py))
+        if in_tiles_rect(tx, ty, TUTORIAL_RECT, 1):
+            continue
+        if any(in_tiles_rect(tx, ty, r, margin_reserved) for r in RESERVED.values()):
+            continue
+        px, py = center(tx, ty)
+        if any(((ux - px) ** 2 + (uy - py) ** 2) ** 0.5 < 56 for ux, uy in used):
+            continue
+        return tx, ty
+    raise RuntimeError("no free cell")
 
-field_layers = [
-    tile_layer(1, "Ground", FW, FH, ground),
-    tile_layer(2, "Structures", FW, FH, structures),
+
+for i in range(1, 121):
+    tx, ty = free_world_cell()
+    place(f"WorldTree{i}", "tree", tx, ty)
+for i in range(1, 31):
+    tx, ty = free_world_cell()
+    place(f"WorldRock{i}", "rock", tx, ty)
+for i in range(coin_n + 2, 21):  # fills Coin{n}..Coin20 (Coin1 is in the building)
+    tx, ty = free_world_cell()
+    place(f"Coin{i}", "coin", tx, ty)
+
+assert coin_n + 1 + len([o for o in objects if o["type"] == "coin" and o["name"].startswith("Coin") and int(o["name"][4:]) > coin_n + 1]) == 20, "coin count must total 20 with the building's Coin1"
+
+overworld_layers = [
+    tile_layer(1, "Ground", OW, OH, ground),
+    tile_layer(2, "Structures", OW, OH, structures),
     object_layer(3, objects),
 ]
-field_map = base_map(FW, FH, field_layers, ids.n, music="level_music")
+overworld_map = base_map(OW, OH, overworld_layers, ids.n, music="level_music")
+with open("public/assets/overworld.json", "w") as f:
+    json.dump(overworld_map, f, indent=2)
+print("overworld.json written:", OW, "x", OH, "tiles /", OW * TILE, "x", OH * TILE, "px;", len(objects), "objects")
 
-with open("public/assets/field.json", "w") as f:
-    json.dump(field_map, f, indent=2)
-print("field.json written:", FW, "x", FH, "tiles /", FW * TILE, "x", FH * TILE, "px")
 
 
 # ============================ BUILDING MAP ============================
@@ -353,7 +334,7 @@ iobjects = []
 iobjects.append(obj(ids2.next(), "buildingSpawn", "spawnPoint", idoor_px_x + idoor_px_width / 2, idoor_px_y - TILE * 1.5))
 iobjects.append(obj(
     ids2.next(), "BuildingDoor", "door", idoor_px_x, idoor_px_y, idoor_px_width, TILE,
-    properties={"targetMap": "field", "targetSpawn": "fieldDoorSpawn"}
+    properties={"targetMap": "overworld", "targetSpawn": "overworldDoorSpawn"}
 ))
 
 # Furniture: a bed against the top wall and a couch in the middle of
@@ -389,159 +370,6 @@ with open("public/assets/building.json", "w") as f:
     json.dump(building_map, f, indent=2)
 print("building.json written:", IW, "x", IH, "tiles /", IW * TILE, "x", IH * TILE, "px")
 
-print("door gap (field):", DOOR_COL, DOOR_ROW, "px", door_px_x, door_px_y)
 print("door gap (building):", IDOOR_COL, IDOOR_ROW, "px", idoor_px_x, idoor_px_y)
 
 
-# ============================= DESERT MAP =============================
-# A second outdoor area, reached through the gap in the field's north
-# border. Desert-themed (sand ground, cacti), with its own river
-# system: a horizontal main river across the middle (crossed via one
-# bridge site) and a vertical branch off it that splits the top section
-# into two halves (crossed via a second bridge site) — so reaching
-# either top corner requires building a bridge.
-DW, DH = 40, 26  # tiles -> 1280 x 832 px, same footprint as the field
-
-dground = [SAND] * (DW * DH)
-dstructures = [0] * (DW * DH)
-
-# Border, with a gap at the bottom-middle leading back to the field —
-# the same columns as the field's own north gap, so the two line up.
-SOUTH_GAP_COLS = range(19, 23)
-for tx in range(DW):
-    dstructures[0 * DW + tx] = ROCK
-    if tx not in SOUTH_GAP_COLS:
-        dstructures[(DH - 1) * DW + tx] = ROCK
-for ty in range(DH):
-    dstructures[ty * DW + 0] = ROCK
-    dstructures[ty * DW + (DW - 1)] = ROCK
-
-# Main river: a horizontal band across the middle, the full width of
-# the map (so it visually runs off both the left and right edges,
-# same idea as the field river reaching its two borders).
-MAIN_RIVER_ROWS = range(12, 15)
-for ty in MAIN_RIVER_ROWS:
-    for tx in range(DW):
-        dstructures[ty * DW + tx] = WATER
-
-# Branch river: splits off the main river and runs north to the top
-# border, bisecting the top section into a west half and an east half.
-BRANCH_COLS = range(19, 22)
-BRANCH_ROWS = range(0, 12)  # up to (not including) the main river's own rows
-for ty in BRANCH_ROWS:
-    for tx in BRANCH_COLS:
-        dstructures[ty * DW + tx] = WATER
-
-
-def in_main_river(col, row):
-    return row in MAIN_RIVER_ROWS
-
-
-def in_branch_river(col, row):
-    return row in BRANCH_ROWS and col in BRANCH_COLS
-
-
-def in_desert_river(col, row):
-    return in_main_river(col, row) or in_branch_river(col, row)
-
-
-south_door_px_x = SOUTH_GAP_COLS.start * TILE
-south_door_px_width = len(SOUTH_GAP_COLS) * TILE
-
-dids = ObjIdGen(1)
-dobjects = []
-
-dobjects.append(obj(dids.next(), "desertSouthSpawn", "spawnPoint", south_door_px_x + south_door_px_width / 2, (DH - 1) * TILE - TILE * 1.5))
-dobjects.append(obj(
-    dids.next(), "DesertSouthDoor", "door", south_door_px_x, (DH - 1) * TILE, south_door_px_width, TILE,
-    properties={"targetMap": "field", "targetSpawn": "fieldNorthSpawn", "hideVisual": "true"}
-))
-
-# Bridge sites — nothing carved into the tiles yet (see the field's own
-# "Bridge" comment for why); these objects just mark where the two
-# bridges can be built. The main one is 2 tiles wide and spans all 3
-# rows of the main river's thickness; the branch one is 2 rows tall and
-# spans all 3 columns of the branch's thickness.
-MAIN_BRIDGE_COL = 10
-dobjects.append(obj(
-    dids.next(), "DesertMainBridge", "bridgeSite",
-    MAIN_BRIDGE_COL * TILE, MAIN_RIVER_ROWS.start * TILE,
-    2 * TILE, len(list(MAIN_RIVER_ROWS)) * TILE
-))
-BRANCH_BRIDGE_ROW = 5
-dobjects.append(obj(
-    dids.next(), "DesertBranchBridge", "bridgeSite",
-    BRANCH_COLS.start * TILE, BRANCH_BRIDGE_ROW * TILE,
-    len(list(BRANCH_COLS)) * TILE, 2 * TILE
-))
-
-# Enemies: 2 of each type, spread across the bottom section and both
-# top halves. Each patrol-style enemy (patrol/guardian) carries its own
-# `zone` property naming its patrolZone object, since this map has
-# several of each.
-dobjects.append(obj(dids.next(), "DesertPatrol1", "enemySpawn", 5 * TILE, 19 * TILE, properties={"kind": "patrol", "zone": "DesertPatrolZone1"}))
-dobjects.append(obj(dids.next(), "DesertPatrolZone1", "patrolZone", 3 * TILE, 18 * TILE, 4 * TILE, 2 * TILE))
-
-dobjects.append(obj(dids.next(), "DesertPatrol2", "enemySpawn", 27.5 * TILE, 3.5 * TILE, properties={"kind": "patrol", "zone": "DesertPatrolZone2"}))
-dobjects.append(obj(dids.next(), "DesertPatrolZone2", "patrolZone", 25 * TILE, 2 * TILE, 5 * TILE, 3 * TILE))
-
-dobjects.append(obj(dids.next(), "DesertTurret1", "enemySpawn", 33 * TILE, 18 * TILE, properties={"kind": "turret"}))
-dobjects.append(obj(dids.next(), "DesertTurret2", "enemySpawn", 5 * TILE, 4 * TILE, properties={"kind": "turret"}))
-
-dobjects.append(obj(dids.next(), "DesertGuardian1", "enemySpawn", 11.5 * TILE, 15.5 * TILE, properties={"kind": "guardian", "zone": "DesertGuardZone1"}))
-dobjects.append(obj(dids.next(), "DesertGuardZone1", "patrolZone", 9 * TILE, 15 * TILE, 5 * TILE, 1 * TILE))
-
-dobjects.append(obj(dids.next(), "DesertGuardian2", "enemySpawn", 16.5 * TILE, 5.5 * TILE, properties={"kind": "guardian", "zone": "DesertGuardZone2"}))
-dobjects.append(obj(dids.next(), "DesertGuardZone2", "patrolZone", 14 * TILE, 5 * TILE, 5 * TILE, 1 * TILE))
-
-
-def in_desert_zone(px, py, zone_x_tiles, zone_y_tiles, zone_w_tiles, zone_h_tiles):
-    return in_rect(px, py, zone_x_tiles * TILE, zone_y_tiles * TILE, zone_w_tiles * TILE, zone_h_tiles * TILE)
-
-
-# Cacti scattered across all three sections — solid but non-choppable
-# decoration, reusing the generic `prop` system. Validated the same way
-# the field's rocks are: clear of the rivers/zones, and a minimum
-# separation from every object already placed above.
-cactus_tiles = [
-    (2, 16), (8, 21), (12, 18), (35, 21), (30, 17),
-    (4, 6), (11, 3), (17, 9), (30, 8), (36, 4),
-]
-MIN_CACTUS_SEPARATION = 40
-for i, (tx, ty) in enumerate(cactus_tiles, start=1):
-    px, py = tx * TILE + TILE / 2, ty * TILE + TILE / 2
-    assert not in_desert_river(tx, ty), f"Cactus{i} overlaps river"
-    for existing in dobjects:
-        if "x" not in existing:
-            continue
-        dist = ((existing["x"] - px) ** 2 + (existing["y"] - py) ** 2) ** 0.5
-        assert dist >= MIN_CACTUS_SEPARATION, f"Cactus{i} too close to {existing['name']} (dist={dist:.1f})"
-    dobjects.append(obj(dids.next(), f"Cactus{i}", "prop", px - 16, py - 20, 32, 40, properties={"texture": "cactus"}))
-
-# 10 coins spread across the bottom section and both top halves, so
-# collecting them all means building both bridges.
-desert_coin_tiles = [
-    (5, 22), (15, 20), (25, 22), (35, 18),
-    (3, 3), (10, 8), (15, 3),
-    (28, 8), (33, 3), (37, 9),
-]
-for i, (tx, ty) in enumerate(desert_coin_tiles, start=1):
-    px, py = tx * TILE + TILE / 2, ty * TILE + TILE / 2
-    assert not in_desert_river(tx, ty), f"DesertCoin{i} overlaps river"
-    for existing in dobjects:
-        if "x" not in existing:
-            continue
-        dist = ((existing["x"] - px) ** 2 + (existing["y"] - py) ** 2) ** 0.5
-        assert dist >= 36, f"DesertCoin{i} too close to {existing['name']} (dist={dist:.1f})"
-    dobjects.append(obj(dids.next(), f"DesertCoin{i}", "coin", px, py))
-
-desert_layers = [
-    tile_layer(1, "Ground", DW, DH, dground),
-    tile_layer(2, "Structures", DW, DH, dstructures),
-    object_layer(3, dobjects),
-]
-desert_map = base_map(DW, DH, desert_layers, dids.n, music="level_music")
-
-with open("public/assets/desert.json", "w") as f:
-    json.dump(desert_map, f, indent=2)
-print("desert.json written:", DW, "x", DH, "tiles /", DW * TILE, "x", DH * TILE, "px")
