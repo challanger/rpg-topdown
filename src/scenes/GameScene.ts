@@ -13,6 +13,8 @@ import {
 import { propsToMap } from '../logic/tiledProps';
 import { keepAfterRegrow } from '../logic/resources';
 import { isInView } from '../logic/visibility';
+import { nextWaypoint, parseLinks } from '../logic/wander';
+import { ICON_NAMES, INTERIOR_KEYS } from '../generated/interiors';
 import { doorTargetFromProperties } from '../logic/doors';
 import { isWithinAttackRange } from '../logic/attack';
 import { nextGuardianState, GuardianState } from '../logic/guardian';
@@ -71,6 +73,9 @@ const ROCK_SHAKE_ANGLE = 18;
 const ROCK_SHAKE_DURATION_MS = 50;
 const ROCK_FADE_DELAY_MS = 200;
 const ROCK_FADE_DURATION_MS = 300;
+const WANDERER_SPEED = 38; // px/s — a slow stroll
+const WANDERER_LANE = 16; // px sideways from the road centre, so walkers pass each other
+const WANDERER_SPACING = 30; // px; a villager waits if a lower-numbered one is this close
 const NPC_INTERACTION_RANGE = 70; // how close the player must be for the NPC's speech bubble to show
 const TREE_SHAKE_ANGLE = 10;
 const TREE_SHAKE_DURATION_MS = 50;
@@ -82,7 +87,14 @@ const BRIDGE_MARKER_DASH_LENGTH = 6;
 const BRIDGE_MARKER_GAP_LENGTH = 4;
 const BRIDGE_MARKER_EXTRA_TILES = 1; // extends the marker (and its walk-in trigger) this many tiles left/right of the actual bridge, so there's room to stand and reach it
 const DEFAULT_MAP_KEY = 'overworld';
-const DEFAULT_SPAWN_NAME = 'playerSpawn';
+/**
+ * Testing shortcut: skip the welcome area and start in Brookhaven. Enabled
+ * with `?skip` in the URL or the VITE_SKIP_TUTORIAL=true build variable.
+ */
+const SKIP_TUTORIAL =
+  import.meta.env.VITE_SKIP_TUTORIAL === 'true' ||
+  (typeof location !== 'undefined' && new URLSearchParams(location.search).has('skip'));
+const DEFAULT_SPAWN_NAME = SKIP_TUTORIAL ? 'skipSpawn' : 'playerSpawn';
 
 interface SceneInitData {
   mapKey?: string;
@@ -124,6 +136,20 @@ interface BridgeSite {
 
 function objectProperties(obj: Phaser.Types.Tilemaps.TiledObject): Record<string, unknown> {
   return propsToMap(obj.properties as { name: string; value: unknown }[] | undefined);
+}
+
+interface Wanderer {
+  sprite: Phaser.Physics.Arcade.Sprite;
+  bubble?: Phaser.GameObjects.Container;
+  bubbleOffset: number;
+  current: string;
+  target?: string;
+  previous?: string;
+  pauseUntil: number;
+  /** True while the villager is out of sight inside a building. */
+  inside: boolean;
+  waitSince?: number;
+  ignoreBlockUntil: number;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -215,6 +241,9 @@ export class GameScene extends Phaser.Scene {
   private bridgeDialogOpen = false;
   private bridgeDialogElements: Phaser.GameObjects.GameObject[] = [];
   /** Talkers (NPCs and signs): a fixed spot plus a speech bubble shown only while the player is close. */
+  /** Villagers that stroll between waypoints, pausing to talk when the player is close. */
+  private wanderers: Wanderer[] = [];
+  private waypoints = new Map<string, { x: number; y: number; links: string[]; door: boolean }>();
   private talkers: { x: number; y: number; bubble?: Phaser.GameObjects.Container; hideWhenBuilt?: string }[] = [];
 
   private bgMusic?: Phaser.Sound.BaseSound;
@@ -254,7 +283,7 @@ export class GameScene extends Phaser.Scene {
     // new init data) without a separate conditional-loading step.
     this.load.image('tileset', 'assets/tileset.png');
     this.load.tilemapTiledJSON('overworld', 'assets/overworld.json');
-    this.load.tilemapTiledJSON('building', 'assets/building.json');
+    INTERIOR_KEYS.forEach((key) => this.load.tilemapTiledJSON(key, `assets/interiors/${key}.json`));
 
     this.load.image('player', 'assets/player.png');
     this.load.image('facing-indicator', 'assets/facing-indicator.png');
@@ -278,6 +307,10 @@ export class GameScene extends Phaser.Scene {
     this.load.image('chair', 'assets/chair.png');
     this.load.image('npc', 'assets/npc.png');
     this.load.image('sign', 'assets/sign.png');
+    ICON_NAMES.forEach((name) => this.load.image(name, `assets/${name}.png`));
+    ['counter', 'shelf', 'crate', 'barrel', 'anvil', 'stall', 'well', 'longtable'].forEach((name) =>
+      this.load.image(name, `assets/${name}.png`)
+    );
     this.load.image('cactus', 'assets/cactus.png');
     this.load.image('guardian', 'assets/guardian.png');
     this.load.image('fireball', 'assets/fireball.png');
@@ -318,6 +351,8 @@ export class GameScene extends Phaser.Scene {
     this.bridgeDialogOpen = false;
     this.bridgeDialogElements = [];
     this.talkers = [];
+    this.wanderers = [];
+    this.waypoints = new Map();
     this.coinsCollected = this.collectedCoinNames.size;
     this.coinTotal = 0;
     this.doorZones = [];
@@ -421,6 +456,7 @@ export class GameScene extends Phaser.Scene {
       const sprite = this.props.create(talkerObj.x!, talkerObj.y!, texture) as Phaser.Physics.Arcade.Sprite;
       (sprite.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
       const props = objectProperties(talkerObj);
+      if (typeof props.tint === 'number') sprite.setTint(props.tint);
       const talker: GameScene['talkers'][number] = { x: talkerObj.x!, y: talkerObj.y! };
       const hideWhenBuilt = typeof props.hideWhenBuilt === 'string' ? props.hideWhenBuilt : undefined;
       talker.hideWhenBuilt = hideWhenBuilt;
@@ -430,6 +466,38 @@ export class GameScene extends Phaser.Scene {
         talker.bubble.setVisible(false);
       }
       this.talkers.push(talker);
+    });
+
+    // --- Waypoints + wandering villagers (see updateWanderers()) ---
+    // Roof plaques (purely visual) that tell the signed buildings apart.
+    byType('decal').forEach((o) => {
+      const texture = objectProperties(o).texture;
+      if (typeof texture === 'string' && this.textures.exists(texture)) this.add.image(o.x!, o.y!, texture).setDepth(2);
+    });
+
+    byType('waypoint').forEach((o) => {
+      const p = objectProperties(o);
+      this.waypoints.set(o.name, { x: o.x!, y: o.y!, links: parseLinks(p.links), door: p.door === 'yes' });
+    });
+    byType('wanderer').forEach((o) => {
+      const p = objectProperties(o);
+      const sprite = this.physics.add.sprite(o.x!, o.y!, 'npc').setDepth(3);
+      if (typeof p.tint === 'number') sprite.setTint(p.tint);
+      const text = typeof p.text === 'string' ? p.text : '';
+      const bubble = text ? this.createSpeechBubble(o.x!, o.y!, text) : undefined;
+      bubble?.setVisible(false);
+      const start = typeof p.start === 'string' ? p.start : '';
+      this.wanderers.push({
+        sprite,
+        bubble,
+        bubbleOffset: bubble ? bubble.y - o.y! : 0,
+        current: start,
+        target: undefined,
+        previous: undefined,
+        pauseUntil: 0,
+        inside: false,
+        ignoreBlockUntil: 0
+      });
     });
 
     // --- Player, spawned at the requested (or default) spawn point ---
@@ -855,6 +923,103 @@ export class GameScene extends Phaser.Scene {
 
     this.updateBridgeSites();
     this.updateTalkers();
+    this.updateWanderers();
+  }
+
+  /**
+   * Walks each villager node to node along the waypoint graph. They stop
+   * (and show their bubble) while the player is nearby, and linger a moment
+   * at door nodes as if popping in and out of the building.
+   */
+  private updateWanderers(): void {
+    const speed = WANDERER_SPEED;
+    for (const [index, w] of this.wanderers.entries()) {
+      const sprite = w.sprite;
+      if (w.inside) w.bubble?.setVisible(false);
+      const body = sprite.body as Phaser.Physics.Arcade.Body;
+      if (w.inside) {
+        // Out of sight in a building: wait, then step back out of the door.
+        if (this.time.now < w.pauseUntil) continue;
+        w.inside = false;
+        sprite.setVisible(true);
+        this.tweens.add({ targets: sprite, alpha: 1, duration: 200 });
+        w.pauseUntil = this.time.now + 300;
+      }
+      const near = Math.hypot(this.player.x - sprite.x, this.player.y - sprite.y) <= NPC_INTERACTION_RANGE;
+      w.bubble?.setVisible(near);
+      if (w.bubble) w.bubble.setPosition(sprite.x, sprite.y + w.bubbleOffset);
+      if (near || this.time.now < w.pauseUntil) {
+        body.setVelocity(0, 0);
+        continue;
+      }
+      if (!w.target) {
+        const here = this.waypoints.get(w.current);
+        const next = here ? nextWaypoint(here.links, w.previous, Math.random()) : undefined;
+        if (!next || !this.waypoints.has(next)) {
+          w.pauseUntil = this.time.now + 1000;
+          continue;
+        }
+        w.target = next;
+      }
+      const node = this.waypoints.get(w.target)!;
+      // Walk in a lane to one side of the road (never at a door, which is a single doorway).
+      const from = this.waypoints.get(w.current);
+      let goal = { x: node.x, y: node.y };
+      if (from && !node.door && !from.door) {
+        const len = Math.hypot(node.x - from.x, node.y - from.y) || 1;
+        goal = {
+          x: node.x - ((node.y - from.y) / len) * WANDERER_LANE,
+          y: node.y + ((node.x - from.x) / len) * WANDERER_LANE
+        };
+      }
+      const dx = goal.x - sprite.x;
+      const dy = goal.y - sprite.y;
+      // Don't walk into another villager: wait if one is right in front of us
+      // (head-on pairs break the tie by number). A long wait is waved through
+      // so two villagers can never block each other for good.
+      const dist = Math.hypot(dx, dy) || 1;
+      const hx = dx / dist;
+      const hy = dy / dist;
+      const blocker = this.wanderers.some((o, j) => {
+        if (j === index || o.inside) return false;
+        const ox = o.sprite.x - sprite.x;
+        const oy = o.sprite.y - sprite.y;
+        if (Math.hypot(ox, oy) >= WANDERER_SPACING || ox * hx + oy * hy <= 0) return false;
+        if (Math.abs(ox * hy - oy * hx) > WANDERER_LANE * 1.5) return false;
+        const ov = (o.sprite.body as Phaser.Physics.Arcade.Body).velocity;
+        const headOn = -ox * ov.x - oy * ov.y > 0;
+        return headOn ? index > j : true;
+      });
+      if (blocker && this.time.now >= w.ignoreBlockUntil) {
+        if (w.waitSince === undefined) w.waitSince = this.time.now;
+        if (this.time.now - w.waitSince > 2000) {
+          w.ignoreBlockUntil = this.time.now + 1500;
+          w.waitSince = undefined;
+        }
+        body.setVelocity(0, 0);
+        continue;
+      }
+      w.waitSince = undefined;
+      if (Math.hypot(dx, dy) <= 3) {
+        sprite.setPosition(goal.x, goal.y);
+        body.setVelocity(0, 0);
+        w.previous = w.current;
+        w.current = w.target;
+        w.target = undefined;
+        if (node.door) {
+          // Reached a door: slip inside and vanish for a few seconds.
+          w.inside = true;
+          w.pauseUntil = this.time.now + 3000 + Math.random() * 4000;
+          w.bubble?.setVisible(false);
+          this.tweens.add({ targets: sprite, alpha: 0, duration: 200, onComplete: () => { if (w.inside) sprite.setVisible(false); } });
+        } else {
+          w.pauseUntil = this.time.now + (Math.random() < 0.25 ? 800 : 0);
+        }
+        continue;
+      }
+      const v = aimVelocity(dx, dy, speed);
+      body.setVelocity(v.x, v.y);
+    }
   }
 
   /** Shows each talker's speech bubble only while the player is standing close to it. */
@@ -1298,7 +1463,7 @@ export class GameScene extends Phaser.Scene {
     // "gone forever" like the sidescroller-style persistence everything
     // else here uses. Wood/stone already collected isn't affected, only
     // which specific tree/rock objects respawn.
-    const exitingBuilding = this.mapKey === 'building' && target.mapKey === DEFAULT_MAP_KEY;
+    const exitingBuilding = this.mapKey.startsWith('int_') && target.mapKey === DEFAULT_MAP_KEY;
 
     this.scene.restart({
       mapKey: target.mapKey,
