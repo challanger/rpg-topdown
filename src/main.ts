@@ -59,3 +59,12 @@ const config: Phaser.Types.Core.GameConfig = {
 const game = new Phaser.Game(config);
 // Dev-only handle for automated checks (not shipped in production builds).
 if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;
+
+// Mobile browsers show/hide toolbars without always firing a window resize; make Phaser re-measure
+// whenever the visual viewport changes. The wrapper's CSS insets keep the canvas clear of toolbars.
+function syncViewport(): void {
+  game.scale.refresh();
+}
+window.visualViewport?.addEventListener('resize', syncViewport);
+window.addEventListener('resize', syncViewport);
+window.addEventListener('orientationchange', () => setTimeout(syncViewport, 200));

@@ -18,9 +18,14 @@
     }
     /* The game fills the whole window; Phaser's RESIZE scale mode keeps
        the canvas matched to this element's size. */
+    /* viewport-fit=cover lets the page draw under browser toolbars; keep the game clear of them
+       (the on-screen controls already respect the same insets). */
     #game-wrapper {
       position: fixed;
-      inset: 0;
+      top: env(safe-area-inset-top, 0px);
+      left: env(safe-area-inset-left, 0px);
+      right: env(safe-area-inset-right, 0px);
+      bottom: env(safe-area-inset-bottom, 0px);
     }
     #game-container {
       display: block;
