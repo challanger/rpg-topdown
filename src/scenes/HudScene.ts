@@ -3,6 +3,8 @@ import { heartKeyForSlot } from '../logic/health';
 
 export interface HudState {
   healthUnits: number;
+  /** Max health in half-heart units; the HUD shows one heart per 2 units. */
+  maxHealthUnits: number;
   coinsCollected: number;
   coinTotal: number;
   woodCount: number;
@@ -23,6 +25,7 @@ export interface HudState {
  */
 export class HudScene extends Phaser.Scene {
   private heartImages: Phaser.GameObjects.Image[] = [];
+  private heartPanel!: Phaser.GameObjects.Rectangle;
   private coinCountText!: Phaser.GameObjects.Text;
   private woodCountText!: Phaser.GameObjects.Text;
   private stoneCountText!: Phaser.GameObjects.Text;
@@ -34,11 +37,7 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.heartImages = [];
 
-    this.add.rectangle(12, 10, 3 * 18 + 8, 20, 0x000000, 0.35).setOrigin(0, 0).setDepth(9);
-    for (let i = 0; i < 3; i++) {
-      const heart = this.add.image(8 + i * 18 + 18, 20, 'heart-full').setScale(0.5).setDepth(10);
-      this.heartImages.push(heart);
-    }
+    this.heartPanel = this.add.rectangle(12, 10, 3 * 18 + 8, 20, 0x000000, 0.35).setOrigin(0, 0).setDepth(9);
 
     this.add.rectangle(12, 38, 80, 20, 0x000000, 0.35).setOrigin(0, 0).setDepth(9);
     this.add.image(26, 48, 'coin').setDepth(10).setScale(0.5);
@@ -78,7 +77,15 @@ export class HudScene extends Phaser.Scene {
   }
 
   private applyState(state: HudState): void {
+    // One heart per 2 max-health units; clearing a town adds a slot.
+    const slots = Math.ceil(state.maxHealthUnits / 2);
+    while (this.heartImages.length < slots) {
+      const i = this.heartImages.length;
+      this.heartImages.push(this.add.image(8 + i * 18 + 18, 20, 'heart-full').setScale(0.5).setDepth(10));
+    }
+    this.heartPanel.width = slots * 18 + 8;
     this.heartImages.forEach((heart, i) => {
+      heart.setVisible(i < slots);
       heart.setTexture(heartKeyForSlot(state.healthUnits, i));
     });
     this.coinCountText.setText(`${state.coinsCollected} / ${state.coinTotal}`);

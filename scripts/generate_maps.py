@@ -512,6 +512,66 @@ hroad(BY0 + 16, BX0 + BW, 118)              # Highmarket's south road runs east 
 vroad(118, BY0 + 16, CY0 + 9)               # ... then down to Stonereach's first road
 hroad(CY0 + 8, 118, CX0)
 
+# ---------- Town enemies (stage 3) ----------
+# Each village starts out held by enemies. Beating every one clears the
+# village for good: they never return and the townspeople come out (the
+# game reads each spawn's `village` property for that).
+ENEMY_COUNT = {}
+
+
+def _zone(village_key, tx, ty, w, h):
+    n = ENEMY_COUNT.get(("zone", village_key), 0) + 1
+    ENEMY_COUNT[("zone", village_key)] = n
+    name = f"{village_key}_Zone{n}"
+    objects.append(obj(ids.next(), name, "patrolZone", tx * TILE, ty * TILE, w * TILE, h * TILE))
+    return name, (tx + w / 2) * TILE, (ty + h / 2) * TILE
+
+
+def town_enemy(village_key, kind, rect, offset=0, offset_y=0):
+    """Add a patrol/guardian enemy bouncing inside `rect` (tile coords x, y, w, h)."""
+    zone, cx, cy = _zone(village_key, *rect)
+    n = ENEMY_COUNT.get(village_key, 0) + 1
+    ENEMY_COUNT[village_key] = n
+    place(f"{village_key}_Enemy{n}", "enemySpawn", 0, 0, {"kind": kind, "zone": zone, "village": village_key},
+          at_px=(cx + offset, cy + offset_y))
+
+
+def town_turret(village_key, tx, ty):
+    assert not solid(tx, ty) and ground[ty * OW + tx] != PATH, f"turret at {tx},{ty} is blocked"
+    n = ENEMY_COUNT.get(village_key, 0) + 1
+    ENEMY_COUNT[village_key] = n
+    place(f"{village_key}_Enemy{n}", "enemySpawn", tx, ty, {"kind": "turret", "village": village_key})
+
+
+# Brookhaven: three patrols (square, north road east, south road west)
+town_enemy("brook", "patrol", (AX + 9, AY + 1, 6, 7))
+town_enemy("brook", "patrol", (AX + 16, AY + 7, 7, 2))
+town_enemy("brook", "patrol", (AX + 2, AY + 15, 12, 2))
+
+# Highmarket: four patrols + a turret watching the north-west corner
+town_enemy("high", "patrol", (BX0 + 15, BY0 + 1, 6, 7), -20)
+town_enemy("high", "patrol", (BX0 + 15, BY0 + 1, 6, 7), 20)
+town_enemy("high", "patrol", (BX0 + 2, BY0 + 7, 12, 2))
+town_enemy("high", "patrol", (BX0 + 14, BY0 + 15, 14, 2))
+town_turret("high", BX0 + 2, BY0 + 3)
+
+# Stonereach: the big one - ten patrols, two guardians in the square, two turrets
+SQ = (CX0 + 18, CY0 + 16, 8, 8)
+town_enemy(S, "guardian", SQ, -40, -64)   # off the well's row so they patrol clear of it
+town_enemy(S, "guardian", SQ, 40, 64)
+town_enemy(S, "patrol", SQ)
+for rect in [(CX0 + 3, CY0 + 7, 16, 2), (CX0 + 27, CY0 + 7, 13, 2), (CX0 + 3, CY0 + 15, 14, 2), (CX0 + 27, CY0 + 15, 13, 2),
+             (CX0 + 3, CY0 + 23, 14, 2), (CX0 + 27, CY0 + 23, 13, 2), (CX0 + 3, CY0 + 31, 16, 2), (CX0 + 22, CY0 + 31, 18, 2)]:
+    town_enemy(S, "patrol", rect)
+town_turret(S, CX0 + 17, CY0 + 20)   # flanking the square, easy to find
+town_turret(S, CX0 + 27, CY0 + 20)
+
+# Town limits: the game shows an "enemies left" counter while the player is inside one
+for key, label, (zx, zy, zw, zh) in [("brook", "Brookhaven", (AX, AY, AW, AH)), ("high", "Highmarket", (BX0, BY0, BW, BH + 4)),
+                                       (S, "Stonereach", (CX0, CY0, CW, CH))]:
+    objects.append(obj(ids.next(), f"{key}_Limits", "villageZone", zx * TILE, zy * TILE, zw * TILE, zh * TILE,
+                       properties={"village": key, "label": label}))
+
 # ---------- Wandering villagers ----------
 wanderers("brook", AY + 8, [("Just stretching my legs. Lovely day!", TINTS[4]), ("Heading to the inn for a bite.", TINTS[5]), ("Have you met the innkeeper?", TINTS[6])])
 wanderers("high", BY0 + 8, [("The market is busy today.", TINTS[1]), ("Mind the stalls, traveler.", TINTS[2]), ("Off to the library!", TINTS[3]), ("Fine weather for walking.", TINTS[0])])

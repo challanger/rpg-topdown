@@ -13,6 +13,7 @@ import {
 import { propsToMap } from '../logic/tiledProps';
 import { keepAfterRegrow } from '../logic/resources';
 import { isInView } from '../logic/visibility';
+import { clearedVillages as findClearedVillages, enemiesRemaining } from '../logic/towns';
 import { nextWaypoint, parseLinks } from '../logic/wander';
 import { ICON_NAMES, INTERIOR_KEYS } from '../generated/interiors';
 import { doorTargetFromProperties } from '../logic/doors';
@@ -74,6 +75,8 @@ const ROCK_SHAKE_DURATION_MS = 50;
 const ROCK_FADE_DELAY_MS = 200;
 const ROCK_FADE_DURATION_MS = 300;
 const WANDERER_SPEED = 38; // px/s — a slow stroll
+/** Display names for the village keys used in the map's `village` properties. */
+const VILLAGE_NAMES: Record<string, string> = { brook: 'Brookhaven', high: 'Highmarket', stone: 'Stonereach' };
 const WANDERER_LANE = 16; // px sideways from the road centre, so walkers pass each other
 const WANDERER_SPACING = 30; // px; a villager waits if a lower-numbered one is this close
 const NPC_INTERACTION_RANGE = 70; // how close the player must be for the NPC's speech bubble to show
@@ -113,6 +116,8 @@ interface SceneInitData {
   stoneCount?: number;
   /** Names of rocks already chopped down this run — same persistence pattern as choppedTreeNames. */
   choppedRockNames?: string[];
+  defeatedEnemyNames?: string[];
+  clearedVillages?: string[];
 }
 
 /** A place a bridge could be (or has been) built — a map can define any number of these. */
@@ -199,6 +204,7 @@ export class GameScene extends Phaser.Scene {
     state: GuardianState;
     returnX: number;
     returnY: number;
+    returnStartedAt?: number;
   }[] = [];
   private projectiles!: Phaser.Physics.Arcade.Group;
 
@@ -256,6 +262,19 @@ export class GameScene extends Phaser.Scene {
   private pendingBuiltBridgeNames: string[] = [];
   private pendingStoneCount?: number;
   private pendingChoppedRockNames: string[] = [];
+  private pendingDefeatedEnemyNames: string[] = [];
+  private pendingClearedVillages: string[] = [];
+  /** Village enemies defeated for good (they never come back, even on later visits). */
+  private defeatedEnemyNames = new Set<string>();
+  /** Villages whose enemies are all gone: their townspeople are out and about. */
+  private clearedVillages = new Set<string>();
+  /** Village enemies still standing, per village (this map only). */
+  private villageEnemiesLeft = new Map<string, number>();
+  /** Villagers waiting for their village to be cleared before they appear. */
+  /** Town limits; the "enemies left" counter shows while the player is inside one. */
+  private villageZones: { village: string; label: string; rect: Phaser.Geom.Rectangle }[] = [];
+  private enemyCounterText?: Phaser.GameObjects.Text;
+  private waitingWanderers = new Map<string, Phaser.Types.Tilemaps.TiledObject[]>();
 
   constructor() {
     super('GameScene');
@@ -275,6 +294,8 @@ export class GameScene extends Phaser.Scene {
     this.pendingBuiltBridgeNames = data.builtBridgeNames || [];
     this.pendingStoneCount = data.stoneCount;
     this.pendingChoppedRockNames = data.choppedRockNames || [];
+    this.pendingDefeatedEnemyNames = data.defeatedEnemyNames || [];
+    this.pendingClearedVillages = data.clearedVillages || [];
   }
 
   preload(): void {
@@ -346,6 +367,12 @@ export class GameScene extends Phaser.Scene {
     this.choppedTreeNames = new Set(this.pendingChoppedTreeNames);
     this.stoneCount = this.pendingStoneCount ?? 0;
     this.choppedRockNames = new Set(this.pendingChoppedRockNames);
+    this.defeatedEnemyNames = new Set(this.pendingDefeatedEnemyNames);
+    this.clearedVillages = new Set(this.pendingClearedVillages);
+    this.villageEnemiesLeft = new Map();
+    this.waitingWanderers = new Map();
+    this.villageZones = [];
+    this.enemyCounterText = undefined;
     this.builtBridgeNames = new Set(this.pendingBuiltBridgeNames);
     this.bridgeSites = [];
     this.bridgeDialogOpen = false;
@@ -445,13 +472,38 @@ export class GameScene extends Phaser.Scene {
       body.updateFromGameObject();
     });
 
+    // --- Village enemies: once every enemy of a village has been defeated
+    // the village counts as cleared for good (see onVillageCleared()).
+    const villageEnemies = byType('enemySpawn')
+      .filter((o) => typeof objectProperties(o).village === 'string')
+      .map((o) => ({ name: o.name, village: objectProperties(o).village as string }));
+    findClearedVillages(villageEnemies, this.defeatedEnemyNames).forEach((v) => this.clearedVillages.add(v));
+    new Set(villageEnemies.map((e) => e.village)).forEach((v) =>
+      this.villageEnemiesLeft.set(v, enemiesRemaining(villageEnemies, v, this.defeatedEnemyNames))
+    );
+
+    byType('villageZone').forEach((z) => {
+      const p = objectProperties(z);
+      if (typeof p.village !== 'string') return;
+      this.villageZones.push({
+        village: p.village,
+        label: typeof p.label === 'string' ? p.label : p.village,
+        rect: new Phaser.Geom.Rectangle(z.x!, z.y!, z.width!, z.height!)
+      });
+    });
+
     // --- NPCs and signs: fixed, solid characters/objects (added to the
     // props static group, so the player and projectiles collide with
     // them) with a speech bubble from their `text` property, shown only
     // while the player is close by (see updateTalkers()). An optional
     // `hideWhenBuilt` property names a bridge site; once that bridge
     // exists the bubble is dropped.
-    [...byType('npc'), ...byType('sign')].forEach((talkerObj) => {
+    // Townspeople who live inside a building only turn up once their village is cleared.
+    const resident = (o: Phaser.Types.Tilemaps.TiledObject) => {
+      const village = objectProperties(o).village;
+      return typeof village !== 'string' || this.clearedVillages.has(village);
+    };
+    [...byType('npc').filter(resident), ...byType('sign')].forEach((talkerObj) => {
       const texture = talkerObj.type === 'sign' ? 'sign' : 'npc';
       const sprite = this.props.create(talkerObj.x!, talkerObj.y!, texture) as Phaser.Physics.Arcade.Sprite;
       (sprite.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
@@ -480,27 +532,16 @@ export class GameScene extends Phaser.Scene {
       this.waypoints.set(o.name, { x: o.x!, y: o.y!, links: parseLinks(p.links), door: p.door === 'yes' });
     });
     byType('wanderer').forEach((o) => {
-      const p = objectProperties(o);
-      const sprite = this.physics.add.sprite(o.x!, o.y!, 'npc').setDepth(3);
-      if (typeof p.tint === 'number') sprite.setTint(p.tint);
-      const text = typeof p.text === 'string' ? p.text : '';
-      const bubble = text ? this.createSpeechBubble(o.x!, o.y!, text) : undefined;
-      bubble?.setVisible(false);
-      const start = typeof p.start === 'string' ? p.start : '';
-      this.wanderers.push({
-        sprite,
-        bubble,
-        bubbleOffset: bubble ? bubble.y - o.y! : 0,
-        current: start,
-        target: undefined,
-        previous: undefined,
-        pauseUntil: 0,
-        inside: false,
-        ignoreBlockUntil: 0
-      });
+      const village = String(objectProperties(o).village ?? '');
+      if (!village || this.clearedVillages.has(village)) {
+        this.createWanderer(o, false);
+      } else {
+        const list = this.waitingWanderers.get(village) ?? [];
+        list.push(o);
+        this.waitingWanderers.set(village, list);
+      }
     });
 
-    // --- Player, spawned at the requested (or default) spawn point ---
     const spawnPoints = byType('spawnPoint');
     const playerSpawn = spawnPoints.find((o) => o.name === this.spawnName) ?? spawnPoints[0];
     if (!playerSpawn) {
@@ -600,8 +641,15 @@ export class GameScene extends Phaser.Scene {
           ENEMY_HALF_SIZE,
           ENEMY_HALF_SIZE
         );
+        if (this.defeatedEnemyNames.has(patrolSpawn.name)) return;
         const sprite = this.physics.add.sprite(patrolSpawn.x!, patrolSpawn.y!, 'enemy');
+        this.tagVillageEnemy(sprite, patrolSpawn);
         sprite.setCollideWorldBounds(true);
+        // Solid scenery (wells, crates, trees, buildings) blocks patrol enemies like it blocks the player.
+        this.physics.add.collider(sprite, this.structuresLayer);
+        this.physics.add.collider(sprite, this.trees);
+        this.physics.add.collider(sprite, this.props);
+        this.physics.add.collider(sprite, this.rocks);
         this.physics.add.collider(this.player, sprite, this.handlePlayerEnemyContact, undefined, this);
         this.physics.add.overlap(this.playerProjectiles, sprite, this.handlePlayerProjectileHitEnemy, undefined, this);
         this.patrolEnemies.push({
@@ -622,7 +670,9 @@ export class GameScene extends Phaser.Scene {
     byType('enemySpawn')
       .filter((o) => objectProperties(o).kind === 'turret')
       .forEach((turretSpawn) => {
+        if (this.defeatedEnemyNames.has(turretSpawn.name)) return;
         const turret = this.physics.add.sprite(turretSpawn.x!, turretSpawn.y!, 'enemy-yellow');
+        this.tagVillageEnemy(turret, turretSpawn);
         turret.setImmovable(true);
         turret.setData('lastFireAt', -Infinity);
         this.physics.add.collider(this.player, turret, this.handlePlayerEnemyContact, undefined, this);
@@ -655,9 +705,16 @@ export class GameScene extends Phaser.Scene {
           GUARDIAN_HALF_SIZE,
           GUARDIAN_HALF_SIZE
         );
+        if (this.defeatedEnemyNames.has(guardianSpawn.name)) return;
         const sprite = this.physics.add.sprite(guardianSpawn.x!, guardianSpawn.y!, 'guardian');
+        this.tagVillageEnemy(sprite, guardianSpawn);
         sprite.setCollideWorldBounds(true);
         sprite.setData('lastFireAt', -Infinity);
+        // Guardians can't pass through buildings, trees, rocks or props.
+        this.physics.add.collider(sprite, this.structuresLayer);
+        this.physics.add.collider(sprite, this.trees);
+        this.physics.add.collider(sprite, this.props);
+        this.physics.add.collider(sprite, this.rocks);
         this.physics.add.collider(this.player, sprite, this.handlePlayerEnemyContact, undefined, this);
         this.physics.add.overlap(this.playerProjectiles, sprite, this.handlePlayerProjectileHitEnemy, undefined, this);
         this.guardians.push({
@@ -924,6 +981,106 @@ export class GameScene extends Phaser.Scene {
     this.updateBridgeSites();
     this.updateTalkers();
     this.updateWanderers();
+    this.updateEnemyCounter();
+  }
+
+  /** While the player is inside a town that still has enemies, shows how many are left. */
+  private updateEnemyCounter(): void {
+    const zone = this.villageZones.find((z) => z.rect.contains(this.player.x, this.player.y));
+    const left = zone ? (this.villageEnemiesLeft.get(zone.village) ?? 0) : 0;
+    if (!zone || left <= 0) {
+      this.enemyCounterText?.setVisible(false);
+      return;
+    }
+    if (!this.enemyCounterText) {
+      this.enemyCounterText = this.add
+        .text(0, 0, '', {
+          fontSize: '16px',
+          color: '#ffffff',
+          backgroundColor: '#000000aa',
+          padding: { x: 10, y: 6 }
+        })
+        .setOrigin(0.5, 0)
+        .setScrollFactor(0)
+        .setDepth(24);
+    }
+    this.enemyCounterText
+      .setText(`${zone.label}: ${left} ${left === 1 ? 'enemy' : 'enemies'} left`)
+      .setPosition(this.scale.width / 2, 48)
+      .setVisible(true);
+  }
+
+  /** Marks an enemy as belonging to a village (so beating it counts toward clearing that village). */
+  private tagVillageEnemy(sprite: Phaser.Physics.Arcade.Sprite, spawn: Phaser.Types.Tilemaps.TiledObject): void {
+    const village = objectProperties(spawn).village;
+    if (typeof village !== 'string') return;
+    sprite.setData('village', village);
+    sprite.setData('enemyName', spawn.name);
+  }
+
+  /** Creates one wandering villager from its map object; `fadeIn` is for ones arriving mid-game. */
+  private createWanderer(o: Phaser.Types.Tilemaps.TiledObject, fadeIn: boolean): void {
+    const p = objectProperties(o);
+    const sprite = this.physics.add.sprite(o.x!, o.y!, 'npc').setDepth(3);
+    if (typeof p.tint === 'number') sprite.setTint(p.tint);
+    if (fadeIn) {
+      sprite.setAlpha(0);
+      this.tweens.add({ targets: sprite, alpha: 1, duration: 800 });
+    }
+    const text = typeof p.text === 'string' ? p.text : '';
+    const bubble = text ? this.createSpeechBubble(o.x!, o.y!, text) : undefined;
+    bubble?.setVisible(false);
+    this.wanderers.push({
+      sprite,
+      bubble,
+      bubbleOffset: bubble ? bubble.y - o.y! : 0,
+      current: typeof p.start === 'string' ? p.start : '',
+      target: undefined,
+      previous: undefined,
+      pauseUntil: 0,
+      inside: false,
+      ignoreBlockUntil: 0
+    });
+  }
+
+  /** Records a village enemy as beaten for good; the last one down clears the village. */
+  private recordVillageEnemyDefeated(enemy: Phaser.Physics.Arcade.Sprite): void {
+    const village = enemy.getData('village') as string | undefined;
+    const name = enemy.getData('enemyName') as string | undefined;
+    if (!village || !name || this.defeatedEnemyNames.has(name)) return;
+    this.defeatedEnemyNames.add(name);
+    const left = (this.villageEnemiesLeft.get(village) ?? 1) - 1;
+    this.villageEnemiesLeft.set(village, left);
+    if (left <= 0) this.onVillageCleared(village);
+  }
+
+  /** The villagers come back out, and a banner says so. */
+  private onVillageCleared(village: string): void {
+    if (this.clearedVillages.has(village)) return;
+    this.clearedVillages.add(village);
+    (this.waitingWanderers.get(village) ?? []).forEach((o) => this.createWanderer(o, true));
+    this.waitingWanderers.delete(village);
+    // Reward: clearing a town adds a bonus heart (max health grows via maxHealthUnits()) and fills it.
+    this.healthUnits = Math.min(this.maxHealthUnits(), this.healthUnits + HEART_HEAL_UNITS);
+    this.syncHud();
+    this.showBanner(`${VILLAGE_NAMES[village] ?? village} is safe! The villagers are coming back out. +1 heart!`);
+  }
+
+  /** A short message across the top of the screen that fades away. */
+  private showBanner(message: string): void {
+    const text = this.add
+      .text(this.scale.width / 2, 72, message, {
+        fontSize: '18px',
+        color: '#ffffff',
+        backgroundColor: '#000000aa',
+        padding: { x: 12, y: 8 },
+        align: 'center',
+        wordWrap: { width: Math.min(560, this.scale.width - 40) }
+      })
+      .setOrigin(0.5, 0)
+      .setScrollFactor(0)
+      .setDepth(25);
+    this.tweens.add({ targets: text, alpha: 0, delay: 3500, duration: 800, onComplete: () => text.destroy() });
   }
 
   /**
@@ -1045,6 +1202,7 @@ export class GameScene extends Phaser.Scene {
     state: GuardianState;
     returnX: number;
     returnY: number;
+    returnStartedAt?: number;
   }): void {
     const sprite = guardian.sprite;
 
@@ -1066,9 +1224,12 @@ export class GameScene extends Phaser.Scene {
     // point doubles as the return target.
     const distanceFromChaseStart = Math.hypot(sprite.x - guardian.returnX, sprite.y - guardian.returnY);
 
+    // Only notice (or keep chasing) the player with a clear line between
+    // them — a guardian never chases through, or around, a building.
+    const canSee = this.hasLineOfSight(sprite.x, sprite.y, this.player.x, this.player.y);
     const nextState = nextGuardianState(
       guardian.state,
-      distanceToPlayer,
+      canSee ? distanceToPlayer : Infinity,
       GUARDIAN_CHASE_TRIGGER_RANGE,
       distanceFromChaseStart,
       GUARDIAN_MAX_CHASE_DISTANCE,
@@ -1084,6 +1245,16 @@ export class GameScene extends Phaser.Scene {
       }
       guardian.state = nextState;
     }
+    if (guardian.state === 'chase' && !canSee) guardian.state = 'return';
+    if (guardian.state === 'return') {
+      guardian.returnStartedAt ??= this.time.now;
+      // Boxed in behind scenery for too long: just go back to the post.
+      if (this.time.now - guardian.returnStartedAt > 3000) {
+        sprite.setPosition(guardian.returnX, guardian.returnY);
+        guardian.state = 'patrol';
+      }
+    }
+    if (guardian.state !== 'return') guardian.returnStartedAt = undefined;
 
     if (guardian.state === 'patrol') {
       const next = nextPatrolVelocity(sprite.x, sprite.y, guardian.bounds, guardian.velocity.vx, guardian.velocity.vy);
@@ -1099,6 +1270,17 @@ export class GameScene extends Phaser.Scene {
       const velocity = aimVelocity(guardian.returnX - sprite.x, guardian.returnY - sprite.y, GUARDIAN_CHASE_SPEED);
       sprite.setVelocity(velocity.x, velocity.y);
     }
+  }
+
+  /** True when no wall/water tile of the structures layer lies on the straight line between the two points. */
+  private hasLineOfSight(x1: number, y1: number, x2: number, y2: number): boolean {
+    const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 8);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const tile = this.structuresLayer.getTileAtWorldXY(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+      if (tile && tile.index !== -1) return false;
+    }
+    return true;
   }
 
   /**
@@ -1304,6 +1486,7 @@ export class GameScene extends Phaser.Scene {
     const dropY = enemy.y;
     enemy.setVelocity(0, 0);
     enemy.body.enable = false;
+    this.recordVillageEnemyDefeated(enemy);
     this.playSound('hit', { volume: 0.4 });
     this.tweens.add({
       targets: enemy,
@@ -1338,7 +1521,7 @@ export class GameScene extends Phaser.Scene {
     const pickup = pickupObj as Phaser.Physics.Arcade.Sprite;
     if (!pickup.active) return;
     pickup.destroy();
-    this.healthUnits = applyHealing(this.healthUnits, HEART_HEAL_UNITS, MAX_HEALTH_UNITS);
+    this.healthUnits = applyHealing(this.healthUnits, HEART_HEAL_UNITS, this.maxHealthUnits());
     this.syncHud();
     this.playSound('hit', { volume: 0.3 });
   }
@@ -1437,8 +1620,11 @@ export class GameScene extends Phaser.Scene {
     projectileObj: ArcadeCallbackObject,
     enemyObj: ArcadeCallbackObject
   ): void {
-    const projectile = projectileObj as Phaser.Physics.Arcade.Sprite;
-    const enemy = enemyObj as Phaser.Physics.Arcade.Sprite;
+    // Arcade swaps the callback arguments when a sprite is overlapped against a
+    // group, so don't trust the order: the projectile is whichever one is in the group.
+    const aIsProjectile = this.playerProjectiles.contains(projectileObj as Phaser.GameObjects.GameObject);
+    const projectile = (aIsProjectile ? projectileObj : enemyObj) as Phaser.Physics.Arcade.Sprite;
+    const enemy = (aIsProjectile ? enemyObj : projectileObj) as Phaser.Physics.Arcade.Sprite;
     if (!enemy.body || !enemy.body.enable) return; // already defeated (or torn down), ignore
     projectile.destroy();
     this.defeatEnemy(enemy);
@@ -1476,6 +1662,8 @@ export class GameScene extends Phaser.Scene {
       woodCount: this.woodCount,
       choppedTreeNames: exitingBuilding ? keepAfterRegrow(Array.from(this.choppedTreeNames)) : Array.from(this.choppedTreeNames),
       builtBridgeNames: Array.from(this.builtBridgeNames),
+      defeatedEnemyNames: Array.from(this.defeatedEnemyNames),
+      clearedVillages: Array.from(this.clearedVillages),
       stoneCount: this.stoneCount,
       choppedRockNames: exitingBuilding ? keepAfterRegrow(Array.from(this.choppedRockNames)) : Array.from(this.choppedRockNames)
     });
@@ -1687,9 +1875,15 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The current snapshot HudScene mirrors — pulled once when it launches, then pushed on every change via syncHud(). */
+  /** Max health: the base hearts plus one bonus heart for every town cleared this run. */
+  private maxHealthUnits(): number {
+    return MAX_HEALTH_UNITS + HEART_HEAL_UNITS * this.clearedVillages.size;
+  }
+
   getHudSnapshot(): HudState {
     return {
       healthUnits: this.healthUnits,
+      maxHealthUnits: this.maxHealthUnits(),
       coinsCollected: this.coinsCollected,
       coinTotal: this.coinTotal,
       woodCount: this.woodCount,
@@ -1799,8 +1993,9 @@ export class GameScene extends Phaser.Scene {
 
     const heartSpacing = 28;
     const heartsY = this.scale.height / 2 + 44;
-    const heartsStartX = this.scale.width / 2 - heartSpacing;
-    for (let i = 0; i < 3; i++) {
+    const heartCount = this.maxHealthUnits() / 2;
+    const heartsStartX = this.scale.width / 2 - ((heartCount - 1) * heartSpacing) / 2;
+    for (let i = 0; i < heartCount; i++) {
       const key = heartKeyForSlot(this.healthUnits, i);
       this.add
         .image(heartsStartX + i * heartSpacing, heartsY, key)

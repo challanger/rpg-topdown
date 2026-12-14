@@ -11,7 +11,7 @@
   "tiledversion": "1.10.2",
   "version": "1.9",
   "nextlayerid": 4,
-  "nextobjectid": 629,
+  "nextobjectid": 671,
   "tilesets": [
     {
       "firstgid": 1,
@@ -25477,6 +25477,846 @@
         },
         {
           "id": 147,
+          "name": "brook_Zone1",
+          "type": "patrolZone",
+          "x": 1952,
+          "y": 1376,
+          "width": 192,
+          "height": 224,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 148,
+          "name": "brook_Enemy1",
+          "type": "enemySpawn",
+          "x": 2048.0,
+          "y": 1488.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "brook_Zone1"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "brook"
+            }
+          ]
+        },
+        {
+          "id": 149,
+          "name": "brook_Zone2",
+          "type": "patrolZone",
+          "x": 2176,
+          "y": 1568,
+          "width": 224,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 150,
+          "name": "brook_Enemy2",
+          "type": "enemySpawn",
+          "x": 2288.0,
+          "y": 1600.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "brook_Zone2"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "brook"
+            }
+          ]
+        },
+        {
+          "id": 151,
+          "name": "brook_Zone3",
+          "type": "patrolZone",
+          "x": 1728,
+          "y": 1824,
+          "width": 384,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 152,
+          "name": "brook_Enemy3",
+          "type": "enemySpawn",
+          "x": 1920.0,
+          "y": 1856.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "brook_Zone3"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "brook"
+            }
+          ]
+        },
+        {
+          "id": 153,
+          "name": "high_Zone1",
+          "type": "patrolZone",
+          "x": 2976,
+          "y": 128,
+          "width": 192,
+          "height": 224,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 154,
+          "name": "high_Enemy1",
+          "type": "enemySpawn",
+          "x": 3052.0,
+          "y": 240.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "high_Zone1"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "high"
+            }
+          ]
+        },
+        {
+          "id": 155,
+          "name": "high_Zone2",
+          "type": "patrolZone",
+          "x": 2976,
+          "y": 128,
+          "width": 192,
+          "height": 224,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 156,
+          "name": "high_Enemy2",
+          "type": "enemySpawn",
+          "x": 3092.0,
+          "y": 240.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "high_Zone2"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "high"
+            }
+          ]
+        },
+        {
+          "id": 157,
+          "name": "high_Zone3",
+          "type": "patrolZone",
+          "x": 2560,
+          "y": 320,
+          "width": 384,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 158,
+          "name": "high_Enemy3",
+          "type": "enemySpawn",
+          "x": 2752.0,
+          "y": 352.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "high_Zone3"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "high"
+            }
+          ]
+        },
+        {
+          "id": 159,
+          "name": "high_Zone4",
+          "type": "patrolZone",
+          "x": 2944,
+          "y": 576,
+          "width": 448,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 160,
+          "name": "high_Enemy4",
+          "type": "enemySpawn",
+          "x": 3168.0,
+          "y": 608.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "high_Zone4"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "high"
+            }
+          ]
+        },
+        {
+          "id": 161,
+          "name": "high_Enemy5",
+          "type": "enemySpawn",
+          "x": 2576.0,
+          "y": 208.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "turret"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "high"
+            }
+          ]
+        },
+        {
+          "id": 162,
+          "name": "stone_Zone1",
+          "type": "patrolZone",
+          "x": 4736,
+          "y": 960,
+          "width": 256,
+          "height": 256,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 163,
+          "name": "stone_Enemy1",
+          "type": "enemySpawn",
+          "x": 4824.0,
+          "y": 1024.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "guardian"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone1"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 164,
+          "name": "stone_Zone2",
+          "type": "patrolZone",
+          "x": 4736,
+          "y": 960,
+          "width": 256,
+          "height": 256,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 165,
+          "name": "stone_Enemy2",
+          "type": "enemySpawn",
+          "x": 4904.0,
+          "y": 1152.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "guardian"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone2"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 166,
+          "name": "stone_Zone3",
+          "type": "patrolZone",
+          "x": 4736,
+          "y": 960,
+          "width": 256,
+          "height": 256,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 167,
+          "name": "stone_Enemy3",
+          "type": "enemySpawn",
+          "x": 4864.0,
+          "y": 1088.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone3"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 168,
+          "name": "stone_Zone4",
+          "type": "patrolZone",
+          "x": 4256,
+          "y": 672,
+          "width": 512,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 169,
+          "name": "stone_Enemy4",
+          "type": "enemySpawn",
+          "x": 4512.0,
+          "y": 704.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone4"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 170,
+          "name": "stone_Zone5",
+          "type": "patrolZone",
+          "x": 5024,
+          "y": 672,
+          "width": 416,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 171,
+          "name": "stone_Enemy5",
+          "type": "enemySpawn",
+          "x": 5232.0,
+          "y": 704.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone5"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 172,
+          "name": "stone_Zone6",
+          "type": "patrolZone",
+          "x": 4256,
+          "y": 928,
+          "width": 448,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 173,
+          "name": "stone_Enemy6",
+          "type": "enemySpawn",
+          "x": 4480.0,
+          "y": 960.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone6"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 174,
+          "name": "stone_Zone7",
+          "type": "patrolZone",
+          "x": 5024,
+          "y": 928,
+          "width": 416,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 175,
+          "name": "stone_Enemy7",
+          "type": "enemySpawn",
+          "x": 5232.0,
+          "y": 960.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone7"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 176,
+          "name": "stone_Zone8",
+          "type": "patrolZone",
+          "x": 4256,
+          "y": 1184,
+          "width": 448,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 177,
+          "name": "stone_Enemy8",
+          "type": "enemySpawn",
+          "x": 4480.0,
+          "y": 1216.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone8"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 178,
+          "name": "stone_Zone9",
+          "type": "patrolZone",
+          "x": 5024,
+          "y": 1184,
+          "width": 416,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 179,
+          "name": "stone_Enemy9",
+          "type": "enemySpawn",
+          "x": 5232.0,
+          "y": 1216.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone9"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 180,
+          "name": "stone_Zone10",
+          "type": "patrolZone",
+          "x": 4256,
+          "y": 1440,
+          "width": 512,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 181,
+          "name": "stone_Enemy10",
+          "type": "enemySpawn",
+          "x": 4512.0,
+          "y": 1472.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone10"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 182,
+          "name": "stone_Zone11",
+          "type": "patrolZone",
+          "x": 4864,
+          "y": 1440,
+          "width": 576,
+          "height": 64,
+          "visible": true,
+          "rotation": 0
+        },
+        {
+          "id": 183,
+          "name": "stone_Enemy11",
+          "type": "enemySpawn",
+          "x": 5152.0,
+          "y": 1472.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "patrol"
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "value": "stone_Zone11"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 184,
+          "name": "stone_Enemy12",
+          "type": "enemySpawn",
+          "x": 4720.0,
+          "y": 1104.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "turret"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 185,
+          "name": "stone_Enemy13",
+          "type": "enemySpawn",
+          "x": 5040.0,
+          "y": 1104.0,
+          "width": 1,
+          "height": 1,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "turret"
+            },
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 186,
+          "name": "brook_Limits",
+          "type": "villageZone",
+          "x": 1664,
+          "y": 1344,
+          "width": 768,
+          "height": 576,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "village",
+              "type": "string",
+              "value": "brook"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Brookhaven"
+            }
+          ]
+        },
+        {
+          "id": 187,
+          "name": "high_Limits",
+          "type": "villageZone",
+          "x": 2496,
+          "y": 96,
+          "width": 1024,
+          "height": 704,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "village",
+              "type": "string",
+              "value": "high"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Highmarket"
+            }
+          ]
+        },
+        {
+          "id": 188,
+          "name": "stone_Limits",
+          "type": "villageZone",
+          "x": 4160,
+          "y": 448,
+          "width": 1408,
+          "height": 1152,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "village",
+              "type": "string",
+              "value": "stone"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Stonereach"
+            }
+          ]
+        },
+        {
+          "id": 189,
           "name": "brook_door_House1",
           "type": "waypoint",
           "x": 1856,
@@ -25499,7 +26339,7 @@
           ]
         },
         {
-          "id": 148,
+          "id": 190,
           "name": "brook_R50_58",
           "type": "waypoint",
           "x": 1856,
@@ -25522,7 +26362,7 @@
           ]
         },
         {
-          "id": 149,
+          "id": 191,
           "name": "brook_door_Store",
           "type": "waypoint",
           "x": 2240,
@@ -25545,7 +26385,7 @@
           ]
         },
         {
-          "id": 150,
+          "id": 192,
           "name": "brook_R50_70",
           "type": "waypoint",
           "x": 2240,
@@ -25568,7 +26408,7 @@
           ]
         },
         {
-          "id": 151,
+          "id": 193,
           "name": "brook_door_House2",
           "type": "waypoint",
           "x": 1856,
@@ -25591,7 +26431,7 @@
           ]
         },
         {
-          "id": 152,
+          "id": 194,
           "name": "brook_R58_58",
           "type": "waypoint",
           "x": 1856,
@@ -25614,7 +26454,7 @@
           ]
         },
         {
-          "id": 153,
+          "id": 195,
           "name": "brook_door_Inn",
           "type": "waypoint",
           "x": 2048,
@@ -25637,7 +26477,7 @@
           ]
         },
         {
-          "id": 154,
+          "id": 196,
           "name": "brook_R58_64",
           "type": "waypoint",
           "x": 2048,
@@ -25660,7 +26500,7 @@
           ]
         },
         {
-          "id": 155,
+          "id": 197,
           "name": "brook_door_House3",
           "type": "waypoint",
           "x": 2272,
@@ -25683,7 +26523,7 @@
           ]
         },
         {
-          "id": 156,
+          "id": 198,
           "name": "brook_R58_71",
           "type": "waypoint",
           "x": 2272,
@@ -25706,7 +26546,7 @@
           ]
         },
         {
-          "id": 157,
+          "id": 199,
           "name": "brook_R50_53",
           "type": "waypoint",
           "x": 1696,
@@ -25729,7 +26569,7 @@
           ]
         },
         {
-          "id": 158,
+          "id": 200,
           "name": "brook_R50_54",
           "type": "waypoint",
           "x": 1728,
@@ -25752,7 +26592,7 @@
           ]
         },
         {
-          "id": 159,
+          "id": 201,
           "name": "brook_R50_64",
           "type": "waypoint",
           "x": 2048,
@@ -25775,7 +26615,7 @@
           ]
         },
         {
-          "id": 160,
+          "id": 202,
           "name": "brook_R50_74",
           "type": "waypoint",
           "x": 2368,
@@ -25798,7 +26638,7 @@
           ]
         },
         {
-          "id": 161,
+          "id": 203,
           "name": "brook_R50_75",
           "type": "waypoint",
           "x": 2400,
@@ -25821,7 +26661,7 @@
           ]
         },
         {
-          "id": 162,
+          "id": 204,
           "name": "brook_R58_53",
           "type": "waypoint",
           "x": 1696,
@@ -25844,7 +26684,7 @@
           ]
         },
         {
-          "id": 163,
+          "id": 205,
           "name": "brook_R58_54",
           "type": "waypoint",
           "x": 1728,
@@ -25867,7 +26707,7 @@
           ]
         },
         {
-          "id": 164,
+          "id": 206,
           "name": "brook_R58_74",
           "type": "waypoint",
           "x": 2368,
@@ -25890,7 +26730,7 @@
           ]
         },
         {
-          "id": 165,
+          "id": 207,
           "name": "brook_R58_75",
           "type": "waypoint",
           "x": 2400,
@@ -25913,7 +26753,7 @@
           ]
         },
         {
-          "id": 166,
+          "id": 208,
           "name": "high_door_Library",
           "type": "waypoint",
           "x": 2688,
@@ -25936,7 +26776,7 @@
           ]
         },
         {
-          "id": 167,
+          "id": 209,
           "name": "high_R11_84",
           "type": "waypoint",
           "x": 2688,
@@ -25959,7 +26799,7 @@
           ]
         },
         {
-          "id": 168,
+          "id": 210,
           "name": "high_door_Market",
           "type": "waypoint",
           "x": 2880,
@@ -25982,7 +26822,7 @@
           ]
         },
         {
-          "id": 169,
+          "id": 211,
           "name": "high_R11_90",
           "type": "waypoint",
           "x": 2880,
@@ -26005,7 +26845,7 @@
           ]
         },
         {
-          "id": 170,
+          "id": 212,
           "name": "high_door_TownHall",
           "type": "waypoint",
           "x": 3296,
@@ -26028,7 +26868,7 @@
           ]
         },
         {
-          "id": 171,
+          "id": 213,
           "name": "high_R11_103",
           "type": "waypoint",
           "x": 3296,
@@ -26051,7 +26891,7 @@
           ]
         },
         {
-          "id": 172,
+          "id": 214,
           "name": "high_door_Grocer",
           "type": "waypoint",
           "x": 2688,
@@ -26074,7 +26914,7 @@
           ]
         },
         {
-          "id": 173,
+          "id": 215,
           "name": "high_R19_84",
           "type": "waypoint",
           "x": 2688,
@@ -26097,7 +26937,7 @@
           ]
         },
         {
-          "id": 174,
+          "id": 216,
           "name": "high_door_House1",
           "type": "waypoint",
           "x": 2880,
@@ -26120,7 +26960,7 @@
           ]
         },
         {
-          "id": 175,
+          "id": 217,
           "name": "high_R19_90",
           "type": "waypoint",
           "x": 2880,
@@ -26143,7 +26983,7 @@
           ]
         },
         {
-          "id": 176,
+          "id": 218,
           "name": "high_door_House2",
           "type": "waypoint",
           "x": 3040,
@@ -26166,7 +27006,7 @@
           ]
         },
         {
-          "id": 177,
+          "id": 219,
           "name": "high_R19_95",
           "type": "waypoint",
           "x": 3040,
@@ -26189,7 +27029,7 @@
           ]
         },
         {
-          "id": 178,
+          "id": 220,
           "name": "high_door_House3",
           "type": "waypoint",
           "x": 3200,
@@ -26212,7 +27052,7 @@
           ]
         },
         {
-          "id": 179,
+          "id": 221,
           "name": "high_R19_100",
           "type": "waypoint",
           "x": 3200,
@@ -26235,7 +27075,7 @@
           ]
         },
         {
-          "id": 180,
+          "id": 222,
           "name": "high_door_House4",
           "type": "waypoint",
           "x": 3360,
@@ -26258,7 +27098,7 @@
           ]
         },
         {
-          "id": 181,
+          "id": 223,
           "name": "high_R19_105",
           "type": "waypoint",
           "x": 3360,
@@ -26281,7 +27121,7 @@
           ]
         },
         {
-          "id": 182,
+          "id": 224,
           "name": "high_R11_79",
           "type": "waypoint",
           "x": 2528,
@@ -26304,7 +27144,7 @@
           ]
         },
         {
-          "id": 183,
+          "id": 225,
           "name": "high_R11_80",
           "type": "waypoint",
           "x": 2560,
@@ -26327,7 +27167,7 @@
           ]
         },
         {
-          "id": 184,
+          "id": 226,
           "name": "high_R11_96",
           "type": "waypoint",
           "x": 3072,
@@ -26350,7 +27190,7 @@
           ]
         },
         {
-          "id": 185,
+          "id": 227,
           "name": "high_R11_108",
           "type": "waypoint",
           "x": 3456,
@@ -26373,7 +27213,7 @@
           ]
         },
         {
-          "id": 186,
+          "id": 228,
           "name": "high_R11_109",
           "type": "waypoint",
           "x": 3488,
@@ -26396,7 +27236,7 @@
           ]
         },
         {
-          "id": 187,
+          "id": 229,
           "name": "high_R19_79",
           "type": "waypoint",
           "x": 2528,
@@ -26419,7 +27259,7 @@
           ]
         },
         {
-          "id": 188,
+          "id": 230,
           "name": "high_R19_80",
           "type": "waypoint",
           "x": 2560,
@@ -26442,7 +27282,7 @@
           ]
         },
         {
-          "id": 189,
+          "id": 231,
           "name": "high_R19_108",
           "type": "waypoint",
           "x": 3456,
@@ -26465,7 +27305,7 @@
           ]
         },
         {
-          "id": 190,
+          "id": 232,
           "name": "high_R19_109",
           "type": "waypoint",
           "x": 3488,
@@ -26488,7 +27328,7 @@
           ]
         },
         {
-          "id": 191,
+          "id": 233,
           "name": "stone_door_Smithy",
           "type": "waypoint",
           "x": 4384,
@@ -26511,7 +27351,7 @@
           ]
         },
         {
-          "id": 192,
+          "id": 234,
           "name": "stone_R22_137",
           "type": "waypoint",
           "x": 4384,
@@ -26534,7 +27374,7 @@
           ]
         },
         {
-          "id": 193,
+          "id": 235,
           "name": "stone_door_Oasis",
           "type": "waypoint",
           "x": 4576,
@@ -26557,7 +27397,7 @@
           ]
         },
         {
-          "id": 194,
+          "id": 236,
           "name": "stone_R22_143",
           "type": "waypoint",
           "x": 4576,
@@ -26580,7 +27420,7 @@
           ]
         },
         {
-          "id": 195,
+          "id": 237,
           "name": "stone_door_TownHall",
           "type": "waypoint",
           "x": 4864,
@@ -26603,7 +27443,7 @@
           ]
         },
         {
-          "id": 196,
+          "id": 238,
           "name": "stone_R22_152",
           "type": "waypoint",
           "x": 4864,
@@ -26626,7 +27466,7 @@
           ]
         },
         {
-          "id": 197,
+          "id": 239,
           "name": "stone_door_Bazaar",
           "type": "waypoint",
           "x": 5120,
@@ -26649,7 +27489,7 @@
           ]
         },
         {
-          "id": 198,
+          "id": 240,
           "name": "stone_R22_160",
           "type": "waypoint",
           "x": 5120,
@@ -26672,7 +27512,7 @@
           ]
         },
         {
-          "id": 199,
+          "id": 241,
           "name": "stone_door_House1",
           "type": "waypoint",
           "x": 5312,
@@ -26695,7 +27535,7 @@
           ]
         },
         {
-          "id": 200,
+          "id": 242,
           "name": "stone_R22_166",
           "type": "waypoint",
           "x": 5312,
@@ -26718,7 +27558,7 @@
           ]
         },
         {
-          "id": 201,
+          "id": 243,
           "name": "stone_door_Lodge",
           "type": "waypoint",
           "x": 4352,
@@ -26741,7 +27581,7 @@
           ]
         },
         {
-          "id": 202,
+          "id": 244,
           "name": "stone_R30_136",
           "type": "waypoint",
           "x": 4352,
@@ -26764,7 +27604,7 @@
           ]
         },
         {
-          "id": 203,
+          "id": 245,
           "name": "stone_door_House2",
           "type": "waypoint",
           "x": 4544,
@@ -26787,7 +27627,7 @@
           ]
         },
         {
-          "id": 204,
+          "id": 246,
           "name": "stone_R30_142",
           "type": "waypoint",
           "x": 4544,
@@ -26810,7 +27650,7 @@
           ]
         },
         {
-          "id": 205,
+          "id": 247,
           "name": "stone_door_House3",
           "type": "waypoint",
           "x": 4736,
@@ -26833,7 +27673,7 @@
           ]
         },
         {
-          "id": 206,
+          "id": 248,
           "name": "stone_R30_148",
           "type": "waypoint",
           "x": 4736,
@@ -26856,7 +27696,7 @@
           ]
         },
         {
-          "id": 207,
+          "id": 249,
           "name": "stone_door_House4",
           "type": "waypoint",
           "x": 5056,
@@ -26879,7 +27719,7 @@
           ]
         },
         {
-          "id": 208,
+          "id": 250,
           "name": "stone_R30_158",
           "type": "waypoint",
           "x": 5056,
@@ -26902,7 +27742,7 @@
           ]
         },
         {
-          "id": 209,
+          "id": 251,
           "name": "stone_door_Chapel",
           "type": "waypoint",
           "x": 5248,
@@ -26925,7 +27765,7 @@
           ]
         },
         {
-          "id": 210,
+          "id": 252,
           "name": "stone_R30_164",
           "type": "waypoint",
           "x": 5248,
@@ -26948,7 +27788,7 @@
           ]
         },
         {
-          "id": 211,
+          "id": 253,
           "name": "stone_door_Rest",
           "type": "waypoint",
           "x": 4384,
@@ -26971,7 +27811,7 @@
           ]
         },
         {
-          "id": 212,
+          "id": 254,
           "name": "stone_R38_137",
           "type": "waypoint",
           "x": 4384,
@@ -26994,7 +27834,7 @@
           ]
         },
         {
-          "id": 213,
+          "id": 255,
           "name": "stone_door_House5",
           "type": "waypoint",
           "x": 4608,
@@ -27017,7 +27857,7 @@
           ]
         },
         {
-          "id": 214,
+          "id": 256,
           "name": "stone_R38_144",
           "type": "waypoint",
           "x": 4608,
@@ -27040,7 +27880,7 @@
           ]
         },
         {
-          "id": 215,
+          "id": 257,
           "name": "stone_door_Mason",
           "type": "waypoint",
           "x": 5152,
@@ -27063,7 +27903,7 @@
           ]
         },
         {
-          "id": 216,
+          "id": 258,
           "name": "stone_R38_161",
           "type": "waypoint",
           "x": 5152,
@@ -27086,7 +27926,7 @@
           ]
         },
         {
-          "id": 217,
+          "id": 259,
           "name": "stone_door_House6",
           "type": "waypoint",
           "x": 5344,
@@ -27109,7 +27949,7 @@
           ]
         },
         {
-          "id": 218,
+          "id": 260,
           "name": "stone_R38_167",
           "type": "waypoint",
           "x": 5344,
@@ -27132,7 +27972,7 @@
           ]
         },
         {
-          "id": 219,
+          "id": 261,
           "name": "stone_door_House7",
           "type": "waypoint",
           "x": 4352,
@@ -27155,7 +27995,7 @@
           ]
         },
         {
-          "id": 220,
+          "id": 262,
           "name": "stone_R46_136",
           "type": "waypoint",
           "x": 4352,
@@ -27178,7 +28018,7 @@
           ]
         },
         {
-          "id": 221,
+          "id": 263,
           "name": "stone_door_House8",
           "type": "waypoint",
           "x": 4544,
@@ -27201,7 +28041,7 @@
           ]
         },
         {
-          "id": 222,
+          "id": 264,
           "name": "stone_R46_142",
           "type": "waypoint",
           "x": 4544,
@@ -27224,7 +28064,7 @@
           ]
         },
         {
-          "id": 223,
+          "id": 265,
           "name": "stone_door_Granary",
           "type": "waypoint",
           "x": 4768,
@@ -27247,7 +28087,7 @@
           ]
         },
         {
-          "id": 224,
+          "id": 266,
           "name": "stone_R46_149",
           "type": "waypoint",
           "x": 4768,
@@ -27270,7 +28110,7 @@
           ]
         },
         {
-          "id": 225,
+          "id": 267,
           "name": "stone_door_Pub",
           "type": "waypoint",
           "x": 5024,
@@ -27293,7 +28133,7 @@
           ]
         },
         {
-          "id": 226,
+          "id": 268,
           "name": "stone_R46_157",
           "type": "waypoint",
           "x": 5024,
@@ -27316,7 +28156,7 @@
           ]
         },
         {
-          "id": 227,
+          "id": 269,
           "name": "stone_door_House9",
           "type": "waypoint",
           "x": 5280,
@@ -27339,7 +28179,7 @@
           ]
         },
         {
-          "id": 228,
+          "id": 270,
           "name": "stone_R46_165",
           "type": "waypoint",
           "x": 5280,
@@ -27362,7 +28202,7 @@
           ]
         },
         {
-          "id": 229,
+          "id": 271,
           "name": "stone_R22_131",
           "type": "waypoint",
           "x": 4192,
@@ -27385,7 +28225,7 @@
           ]
         },
         {
-          "id": 230,
+          "id": 272,
           "name": "stone_R22_132",
           "type": "waypoint",
           "x": 4224,
@@ -27408,7 +28248,7 @@
           ]
         },
         {
-          "id": 231,
+          "id": 273,
           "name": "stone_R22_172",
           "type": "waypoint",
           "x": 5504,
@@ -27431,7 +28271,7 @@
           ]
         },
         {
-          "id": 232,
+          "id": 274,
           "name": "stone_R22_173",
           "type": "waypoint",
           "x": 5536,
@@ -27454,7 +28294,7 @@
           ]
         },
         {
-          "id": 233,
+          "id": 275,
           "name": "stone_R30_131",
           "type": "waypoint",
           "x": 4192,
@@ -27477,7 +28317,7 @@
           ]
         },
         {
-          "id": 234,
+          "id": 276,
           "name": "stone_R30_132",
           "type": "waypoint",
           "x": 4224,
@@ -27500,7 +28340,7 @@
           ]
         },
         {
-          "id": 235,
+          "id": 277,
           "name": "stone_R30_152",
           "type": "waypoint",
           "x": 4864,
@@ -27523,7 +28363,7 @@
           ]
         },
         {
-          "id": 236,
+          "id": 278,
           "name": "stone_R30_172",
           "type": "waypoint",
           "x": 5504,
@@ -27546,7 +28386,7 @@
           ]
         },
         {
-          "id": 237,
+          "id": 279,
           "name": "stone_R30_173",
           "type": "waypoint",
           "x": 5536,
@@ -27569,7 +28409,7 @@
           ]
         },
         {
-          "id": 238,
+          "id": 280,
           "name": "stone_R38_131",
           "type": "waypoint",
           "x": 4192,
@@ -27592,7 +28432,7 @@
           ]
         },
         {
-          "id": 239,
+          "id": 281,
           "name": "stone_R38_132",
           "type": "waypoint",
           "x": 4224,
@@ -27615,7 +28455,7 @@
           ]
         },
         {
-          "id": 240,
+          "id": 282,
           "name": "stone_R38_152",
           "type": "waypoint",
           "x": 4864,
@@ -27638,7 +28478,7 @@
           ]
         },
         {
-          "id": 241,
+          "id": 283,
           "name": "stone_R38_172",
           "type": "waypoint",
           "x": 5504,
@@ -27661,7 +28501,7 @@
           ]
         },
         {
-          "id": 242,
+          "id": 284,
           "name": "stone_R38_173",
           "type": "waypoint",
           "x": 5536,
@@ -27684,7 +28524,7 @@
           ]
         },
         {
-          "id": 243,
+          "id": 285,
           "name": "stone_R46_131",
           "type": "waypoint",
           "x": 4192,
@@ -27707,7 +28547,7 @@
           ]
         },
         {
-          "id": 244,
+          "id": 286,
           "name": "stone_R46_132",
           "type": "waypoint",
           "x": 4224,
@@ -27730,7 +28570,7 @@
           ]
         },
         {
-          "id": 245,
+          "id": 287,
           "name": "stone_R46_172",
           "type": "waypoint",
           "x": 5504,
@@ -27753,7 +28593,7 @@
           ]
         },
         {
-          "id": 246,
+          "id": 288,
           "name": "stone_R46_173",
           "type": "waypoint",
           "x": 5536,
@@ -27776,7 +28616,7 @@
           ]
         },
         {
-          "id": 247,
+          "id": 289,
           "name": "Wanderer1",
           "type": "wanderer",
           "x": 1728,
@@ -27809,7 +28649,7 @@
           ]
         },
         {
-          "id": 248,
+          "id": 290,
           "name": "Wanderer2",
           "type": "wanderer",
           "x": 2048,
@@ -27842,7 +28682,7 @@
           ]
         },
         {
-          "id": 249,
+          "id": 291,
           "name": "Wanderer3",
           "type": "wanderer",
           "x": 2368,
@@ -27875,7 +28715,7 @@
           ]
         },
         {
-          "id": 250,
+          "id": 292,
           "name": "Wanderer4",
           "type": "wanderer",
           "x": 3456,
@@ -27908,7 +28748,7 @@
           ]
         },
         {
-          "id": 251,
+          "id": 293,
           "name": "Wanderer5",
           "type": "wanderer",
           "x": 2528,
@@ -27941,7 +28781,7 @@
           ]
         },
         {
-          "id": 252,
+          "id": 294,
           "name": "Wanderer6",
           "type": "wanderer",
           "x": 2688,
@@ -27974,7 +28814,7 @@
           ]
         },
         {
-          "id": 253,
+          "id": 295,
           "name": "Wanderer7",
           "type": "wanderer",
           "x": 3072,
@@ -28007,7 +28847,7 @@
           ]
         },
         {
-          "id": 254,
+          "id": 296,
           "name": "Wanderer8",
           "type": "wanderer",
           "x": 4224,
@@ -28040,7 +28880,7 @@
           ]
         },
         {
-          "id": 255,
+          "id": 297,
           "name": "Wanderer9",
           "type": "wanderer",
           "x": 4864,
@@ -28073,7 +28913,7 @@
           ]
         },
         {
-          "id": 256,
+          "id": 298,
           "name": "Wanderer10",
           "type": "wanderer",
           "x": 5504,
@@ -28106,7 +28946,7 @@
           ]
         },
         {
-          "id": 257,
+          "id": 299,
           "name": "Wanderer11",
           "type": "wanderer",
           "x": 4224,
@@ -28139,7 +28979,7 @@
           ]
         },
         {
-          "id": 258,
+          "id": 300,
           "name": "Wanderer12",
           "type": "wanderer",
           "x": 4864,
@@ -28172,7 +29012,7 @@
           ]
         },
         {
-          "id": 259,
+          "id": 301,
           "name": "Wanderer13",
           "type": "wanderer",
           "x": 5504,
@@ -28205,7 +29045,7 @@
           ]
         },
         {
-          "id": 260,
+          "id": 302,
           "name": "Wanderer14",
           "type": "wanderer",
           "x": 4384,
@@ -28238,7 +29078,7 @@
           ]
         },
         {
-          "id": 261,
+          "id": 303,
           "name": "Wanderer15",
           "type": "wanderer",
           "x": 5344,
@@ -28271,7 +29111,7 @@
           ]
         },
         {
-          "id": 262,
+          "id": 304,
           "name": "Wanderer16",
           "type": "wanderer",
           "x": 4352,
@@ -28304,7 +29144,7 @@
           ]
         },
         {
-          "id": 263,
+          "id": 305,
           "name": "Wanderer17",
           "type": "wanderer",
           "x": 5280,
@@ -28337,7 +29177,7 @@
           ]
         },
         {
-          "id": 264,
+          "id": 306,
           "name": "WorldTree1",
           "type": "tree",
           "x": 3920.0,
@@ -28348,7 +29188,7 @@
           "rotation": 0
         },
         {
-          "id": 265,
+          "id": 307,
           "name": "WorldTree2",
           "type": "tree",
           "x": 2224.0,
@@ -28359,7 +29199,7 @@
           "rotation": 0
         },
         {
-          "id": 266,
+          "id": 308,
           "name": "WorldTree3",
           "type": "tree",
           "x": 3472.0,
@@ -28370,7 +29210,7 @@
           "rotation": 0
         },
         {
-          "id": 267,
+          "id": 309,
           "name": "WorldTree4",
           "type": "tree",
           "x": 2608.0,
@@ -28381,7 +29221,7 @@
           "rotation": 0
         },
         {
-          "id": 268,
+          "id": 310,
           "name": "WorldTree5",
           "type": "tree",
           "x": 2768.0,
@@ -28392,7 +29232,7 @@
           "rotation": 0
         },
         {
-          "id": 269,
+          "id": 311,
           "name": "WorldTree6",
           "type": "tree",
           "x": 3888.0,
@@ -28403,7 +29243,7 @@
           "rotation": 0
         },
         {
-          "id": 270,
+          "id": 312,
           "name": "WorldTree7",
           "type": "tree",
           "x": 5424.0,
@@ -28414,7 +29254,7 @@
           "rotation": 0
         },
         {
-          "id": 271,
+          "id": 313,
           "name": "WorldTree8",
           "type": "tree",
           "x": 2928.0,
@@ -28425,7 +29265,7 @@
           "rotation": 0
         },
         {
-          "id": 272,
+          "id": 314,
           "name": "WorldTree9",
           "type": "tree",
           "x": 3472.0,
@@ -28436,7 +29276,7 @@
           "rotation": 0
         },
         {
-          "id": 273,
+          "id": 315,
           "name": "WorldTree10",
           "type": "tree",
           "x": 2736.0,
@@ -28447,7 +29287,7 @@
           "rotation": 0
         },
         {
-          "id": 274,
+          "id": 316,
           "name": "WorldTree11",
           "type": "tree",
           "x": 3568.0,
@@ -28458,7 +29298,7 @@
           "rotation": 0
         },
         {
-          "id": 275,
+          "id": 317,
           "name": "WorldTree12",
           "type": "tree",
           "x": 2672.0,
@@ -28469,7 +29309,7 @@
           "rotation": 0
         },
         {
-          "id": 276,
+          "id": 318,
           "name": "WorldTree13",
           "type": "tree",
           "x": 4720.0,
@@ -28480,7 +29320,7 @@
           "rotation": 0
         },
         {
-          "id": 277,
+          "id": 319,
           "name": "WorldTree14",
           "type": "tree",
           "x": 3504.0,
@@ -28491,7 +29331,7 @@
           "rotation": 0
         },
         {
-          "id": 278,
+          "id": 320,
           "name": "WorldTree15",
           "type": "tree",
           "x": 976.0,
@@ -28502,7 +29342,7 @@
           "rotation": 0
         },
         {
-          "id": 279,
+          "id": 321,
           "name": "WorldTree16",
           "type": "tree",
           "x": 3856.0,
@@ -28513,7 +29353,7 @@
           "rotation": 0
         },
         {
-          "id": 280,
+          "id": 322,
           "name": "WorldTree17",
           "type": "tree",
           "x": 1168.0,
@@ -28524,7 +29364,7 @@
           "rotation": 0
         },
         {
-          "id": 281,
+          "id": 323,
           "name": "WorldTree18",
           "type": "tree",
           "x": 3088.0,
@@ -28535,7 +29375,7 @@
           "rotation": 0
         },
         {
-          "id": 282,
+          "id": 324,
           "name": "WorldTree19",
           "type": "tree",
           "x": 4944.0,
@@ -28546,7 +29386,7 @@
           "rotation": 0
         },
         {
-          "id": 283,
+          "id": 325,
           "name": "WorldTree20",
           "type": "tree",
           "x": 5200.0,
@@ -28557,7 +29397,7 @@
           "rotation": 0
         },
         {
-          "id": 284,
+          "id": 326,
           "name": "WorldTree21",
           "type": "tree",
           "x": 2800.0,
@@ -28568,7 +29408,7 @@
           "rotation": 0
         },
         {
-          "id": 285,
+          "id": 327,
           "name": "WorldTree22",
           "type": "tree",
           "x": 3888.0,
@@ -28579,7 +29419,7 @@
           "rotation": 0
         },
         {
-          "id": 286,
+          "id": 328,
           "name": "WorldTree23",
           "type": "tree",
           "x": 1456.0,
@@ -28590,7 +29430,7 @@
           "rotation": 0
         },
         {
-          "id": 287,
+          "id": 329,
           "name": "WorldTree24",
           "type": "tree",
           "x": 1136.0,
@@ -28601,7 +29441,7 @@
           "rotation": 0
         },
         {
-          "id": 288,
+          "id": 330,
           "name": "WorldTree25",
           "type": "tree",
           "x": 1744.0,
@@ -28612,7 +29452,7 @@
           "rotation": 0
         },
         {
-          "id": 289,
+          "id": 331,
           "name": "WorldTree26",
           "type": "tree",
           "x": 5680.0,
@@ -28623,7 +29463,7 @@
           "rotation": 0
         },
         {
-          "id": 290,
+          "id": 332,
           "name": "WorldTree27",
           "type": "tree",
           "x": 1488.0,
@@ -28634,7 +29474,7 @@
           "rotation": 0
         },
         {
-          "id": 291,
+          "id": 333,
           "name": "WorldTree28",
           "type": "tree",
           "x": 1296.0,
@@ -28645,7 +29485,7 @@
           "rotation": 0
         },
         {
-          "id": 292,
+          "id": 334,
           "name": "WorldTree29",
           "type": "tree",
           "x": 3856.0,
@@ -28656,7 +29496,7 @@
           "rotation": 0
         },
         {
-          "id": 293,
+          "id": 335,
           "name": "WorldTree30",
           "type": "tree",
           "x": 2224.0,
@@ -28667,7 +29507,7 @@
           "rotation": 0
         },
         {
-          "id": 294,
+          "id": 336,
           "name": "WorldTree31",
           "type": "tree",
           "x": 4368.0,
@@ -28678,7 +29518,7 @@
           "rotation": 0
         },
         {
-          "id": 295,
+          "id": 337,
           "name": "WorldTree32",
           "type": "tree",
           "x": 3632.0,
@@ -28689,7 +29529,7 @@
           "rotation": 0
         },
         {
-          "id": 296,
+          "id": 338,
           "name": "WorldTree33",
           "type": "tree",
           "x": 656.0,
@@ -28700,7 +29540,7 @@
           "rotation": 0
         },
         {
-          "id": 297,
+          "id": 339,
           "name": "WorldTree34",
           "type": "tree",
           "x": 1168.0,
@@ -28711,7 +29551,7 @@
           "rotation": 0
         },
         {
-          "id": 298,
+          "id": 340,
           "name": "WorldTree35",
           "type": "tree",
           "x": 2128.0,
@@ -28722,7 +29562,7 @@
           "rotation": 0
         },
         {
-          "id": 299,
+          "id": 341,
           "name": "WorldTree36",
           "type": "tree",
           "x": 880.0,
@@ -28733,7 +29573,7 @@
           "rotation": 0
         },
         {
-          "id": 300,
+          "id": 342,
           "name": "WorldTree37",
           "type": "tree",
           "x": 4272.0,
@@ -28744,7 +29584,7 @@
           "rotation": 0
         },
         {
-          "id": 301,
+          "id": 343,
           "name": "WorldTree38",
           "type": "tree",
           "x": 5616.0,
@@ -28755,7 +29595,7 @@
           "rotation": 0
         },
         {
-          "id": 302,
+          "id": 344,
           "name": "WorldTree39",
           "type": "tree",
           "x": 3152.0,
@@ -28766,7 +29606,7 @@
           "rotation": 0
         },
         {
-          "id": 303,
+          "id": 345,
           "name": "WorldTree40",
           "type": "tree",
           "x": 5264.0,
@@ -28777,7 +29617,7 @@
           "rotation": 0
         },
         {
-          "id": 304,
+          "id": 346,
           "name": "WorldTree41",
           "type": "tree",
           "x": 1040.0,
@@ -28788,7 +29628,7 @@
           "rotation": 0
         },
         {
-          "id": 305,
+          "id": 347,
           "name": "WorldTree42",
           "type": "tree",
           "x": 528.0,
@@ -28799,7 +29639,7 @@
           "rotation": 0
         },
         {
-          "id": 306,
+          "id": 348,
           "name": "WorldTree43",
           "type": "tree",
           "x": 784.0,
@@ -28810,7 +29650,7 @@
           "rotation": 0
         },
         {
-          "id": 307,
+          "id": 349,
           "name": "WorldTree44",
           "type": "tree",
           "x": 1488.0,
@@ -28821,7 +29661,7 @@
           "rotation": 0
         },
         {
-          "id": 308,
+          "id": 350,
           "name": "WorldTree45",
           "type": "tree",
           "x": 4048.0,
@@ -28832,7 +29672,7 @@
           "rotation": 0
         },
         {
-          "id": 309,
+          "id": 351,
           "name": "WorldTree46",
           "type": "tree",
           "x": 1424.0,
@@ -28843,7 +29683,7 @@
           "rotation": 0
         },
         {
-          "id": 310,
+          "id": 352,
           "name": "WorldTree47",
           "type": "tree",
           "x": 784.0,
@@ -28854,7 +29694,7 @@
           "rotation": 0
         },
         {
-          "id": 311,
+          "id": 353,
           "name": "WorldTree48",
           "type": "tree",
           "x": 5136.0,
@@ -28865,7 +29705,7 @@
           "rotation": 0
         },
         {
-          "id": 312,
+          "id": 354,
           "name": "WorldTree49",
           "type": "tree",
           "x": 944.0,
@@ -28876,7 +29716,7 @@
           "rotation": 0
         },
         {
-          "id": 313,
+          "id": 355,
           "name": "WorldTree50",
           "type": "tree",
           "x": 1552.0,
@@ -28887,7 +29727,7 @@
           "rotation": 0
         },
         {
-          "id": 314,
+          "id": 356,
           "name": "WorldTree51",
           "type": "tree",
           "x": 1072.0,
@@ -28898,7 +29738,7 @@
           "rotation": 0
         },
         {
-          "id": 315,
+          "id": 357,
           "name": "WorldTree52",
           "type": "tree",
           "x": 304.0,
@@ -28909,7 +29749,7 @@
           "rotation": 0
         },
         {
-          "id": 316,
+          "id": 358,
           "name": "WorldTree53",
           "type": "tree",
           "x": 560.0,
@@ -28920,7 +29760,7 @@
           "rotation": 0
         },
         {
-          "id": 317,
+          "id": 359,
           "name": "WorldTree54",
           "type": "tree",
           "x": 5264.0,
@@ -28931,7 +29771,7 @@
           "rotation": 0
         },
         {
-          "id": 318,
+          "id": 360,
           "name": "WorldTree55",
           "type": "tree",
           "x": 1616.0,
@@ -28942,7 +29782,7 @@
           "rotation": 0
         },
         {
-          "id": 319,
+          "id": 361,
           "name": "WorldTree56",
           "type": "tree",
           "x": 3792.0,
@@ -28953,7 +29793,7 @@
           "rotation": 0
         },
         {
-          "id": 320,
+          "id": 362,
           "name": "WorldTree57",
           "type": "tree",
           "x": 3664.0,
@@ -28964,7 +29804,7 @@
           "rotation": 0
         },
         {
-          "id": 321,
+          "id": 363,
           "name": "WorldTree58",
           "type": "tree",
           "x": 4880.0,
@@ -28975,7 +29815,7 @@
           "rotation": 0
         },
         {
-          "id": 322,
+          "id": 364,
           "name": "WorldTree59",
           "type": "tree",
           "x": 3728.0,
@@ -28986,7 +29826,7 @@
           "rotation": 0
         },
         {
-          "id": 323,
+          "id": 365,
           "name": "WorldTree60",
           "type": "tree",
           "x": 2608.0,
@@ -28997,7 +29837,7 @@
           "rotation": 0
         },
         {
-          "id": 324,
+          "id": 366,
           "name": "WorldTree61",
           "type": "tree",
           "x": 3792.0,
@@ -29008,7 +29848,7 @@
           "rotation": 0
         },
         {
-          "id": 325,
+          "id": 367,
           "name": "WorldTree62",
           "type": "tree",
           "x": 176.0,
@@ -29019,7 +29859,7 @@
           "rotation": 0
         },
         {
-          "id": 326,
+          "id": 368,
           "name": "WorldTree63",
           "type": "tree",
           "x": 2800.0,
@@ -29030,7 +29870,7 @@
           "rotation": 0
         },
         {
-          "id": 327,
+          "id": 369,
           "name": "WorldTree64",
           "type": "tree",
           "x": 5456.0,
@@ -29041,7 +29881,7 @@
           "rotation": 0
         },
         {
-          "id": 328,
+          "id": 370,
           "name": "WorldTree65",
           "type": "tree",
           "x": 1808.0,
@@ -29052,7 +29892,7 @@
           "rotation": 0
         },
         {
-          "id": 329,
+          "id": 371,
           "name": "WorldTree66",
           "type": "tree",
           "x": 3856.0,
@@ -29063,7 +29903,7 @@
           "rotation": 0
         },
         {
-          "id": 330,
+          "id": 372,
           "name": "WorldTree67",
           "type": "tree",
           "x": 464.0,
@@ -29074,7 +29914,7 @@
           "rotation": 0
         },
         {
-          "id": 331,
+          "id": 373,
           "name": "WorldTree68",
           "type": "tree",
           "x": 4592.0,
@@ -29085,7 +29925,7 @@
           "rotation": 0
         },
         {
-          "id": 332,
+          "id": 374,
           "name": "WorldTree69",
           "type": "tree",
           "x": 1360.0,
@@ -29096,7 +29936,7 @@
           "rotation": 0
         },
         {
-          "id": 333,
+          "id": 375,
           "name": "WorldTree70",
           "type": "tree",
           "x": 5008.0,
@@ -29107,7 +29947,7 @@
           "rotation": 0
         },
         {
-          "id": 334,
+          "id": 376,
           "name": "WorldTree71",
           "type": "tree",
           "x": 3600.0,
@@ -29118,7 +29958,7 @@
           "rotation": 0
         },
         {
-          "id": 335,
+          "id": 377,
           "name": "WorldTree72",
           "type": "tree",
           "x": 2128.0,
@@ -29129,7 +29969,7 @@
           "rotation": 0
         },
         {
-          "id": 336,
+          "id": 378,
           "name": "WorldTree73",
           "type": "tree",
           "x": 1392.0,
@@ -29140,7 +29980,7 @@
           "rotation": 0
         },
         {
-          "id": 337,
+          "id": 379,
           "name": "WorldTree74",
           "type": "tree",
           "x": 3632.0,
@@ -29151,7 +29991,7 @@
           "rotation": 0
         },
         {
-          "id": 338,
+          "id": 380,
           "name": "WorldTree75",
           "type": "tree",
           "x": 1360.0,
@@ -29162,7 +30002,7 @@
           "rotation": 0
         },
         {
-          "id": 339,
+          "id": 381,
           "name": "WorldTree76",
           "type": "tree",
           "x": 1072.0,
@@ -29173,7 +30013,7 @@
           "rotation": 0
         },
         {
-          "id": 340,
+          "id": 382,
           "name": "WorldTree77",
           "type": "tree",
           "x": 3056.0,
@@ -29184,7 +30024,7 @@
           "rotation": 0
         },
         {
-          "id": 341,
+          "id": 383,
           "name": "WorldTree78",
           "type": "tree",
           "x": 848.0,
@@ -29195,7 +30035,7 @@
           "rotation": 0
         },
         {
-          "id": 342,
+          "id": 384,
           "name": "WorldTree79",
           "type": "tree",
           "x": 1040.0,
@@ -29206,7 +30046,7 @@
           "rotation": 0
         },
         {
-          "id": 343,
+          "id": 385,
           "name": "WorldTree80",
           "type": "tree",
           "x": 4528.0,
@@ -29217,7 +30057,7 @@
           "rotation": 0
         },
         {
-          "id": 344,
+          "id": 386,
           "name": "WorldTree81",
           "type": "tree",
           "x": 4720.0,
@@ -29228,7 +30068,7 @@
           "rotation": 0
         },
         {
-          "id": 345,
+          "id": 387,
           "name": "WorldTree82",
           "type": "tree",
           "x": 1808.0,
@@ -29239,7 +30079,7 @@
           "rotation": 0
         },
         {
-          "id": 346,
+          "id": 388,
           "name": "WorldTree83",
           "type": "tree",
           "x": 4848.0,
@@ -29250,7 +30090,7 @@
           "rotation": 0
         },
         {
-          "id": 347,
+          "id": 389,
           "name": "WorldTree84",
           "type": "tree",
           "x": 3600.0,
@@ -29261,7 +30101,7 @@
           "rotation": 0
         },
         {
-          "id": 348,
+          "id": 390,
           "name": "WorldTree85",
           "type": "tree",
           "x": 4656.0,
@@ -29272,7 +30112,7 @@
           "rotation": 0
         },
         {
-          "id": 349,
+          "id": 391,
           "name": "WorldTree86",
           "type": "tree",
           "x": 4272.0,
@@ -29283,7 +30123,7 @@
           "rotation": 0
         },
         {
-          "id": 350,
+          "id": 392,
           "name": "WorldTree87",
           "type": "tree",
           "x": 3408.0,
@@ -29294,7 +30134,7 @@
           "rotation": 0
         },
         {
-          "id": 351,
+          "id": 393,
           "name": "WorldTree88",
           "type": "tree",
           "x": 1488.0,
@@ -29305,7 +30145,7 @@
           "rotation": 0
         },
         {
-          "id": 352,
+          "id": 394,
           "name": "WorldTree89",
           "type": "tree",
           "x": 5360.0,
@@ -29316,7 +30156,7 @@
           "rotation": 0
         },
         {
-          "id": 353,
+          "id": 395,
           "name": "WorldTree90",
           "type": "tree",
           "x": 2096.0,
@@ -29327,7 +30167,7 @@
           "rotation": 0
         },
         {
-          "id": 354,
+          "id": 396,
           "name": "WorldTree91",
           "type": "tree",
           "x": 2320.0,
@@ -29338,7 +30178,7 @@
           "rotation": 0
         },
         {
-          "id": 355,
+          "id": 397,
           "name": "WorldTree92",
           "type": "tree",
           "x": 2992.0,
@@ -29349,7 +30189,7 @@
           "rotation": 0
         },
         {
-          "id": 356,
+          "id": 398,
           "name": "WorldTree93",
           "type": "tree",
           "x": 5296.0,
@@ -29360,7 +30200,7 @@
           "rotation": 0
         },
         {
-          "id": 357,
+          "id": 399,
           "name": "WorldTree94",
           "type": "tree",
           "x": 3376.0,
@@ -29371,7 +30211,7 @@
           "rotation": 0
         },
         {
-          "id": 358,
+          "id": 400,
           "name": "WorldTree95",
           "type": "tree",
           "x": 3504.0,
@@ -29382,7 +30222,7 @@
           "rotation": 0
         },
         {
-          "id": 359,
+          "id": 401,
           "name": "WorldTree96",
           "type": "tree",
           "x": 496.0,
@@ -29393,7 +30233,7 @@
           "rotation": 0
         },
         {
-          "id": 360,
+          "id": 402,
           "name": "WorldTree97",
           "type": "tree",
           "x": 3184.0,
@@ -29404,7 +30244,7 @@
           "rotation": 0
         },
         {
-          "id": 361,
+          "id": 403,
           "name": "WorldTree98",
           "type": "tree",
           "x": 4464.0,
@@ -29415,7 +30255,7 @@
           "rotation": 0
         },
         {
-          "id": 362,
+          "id": 404,
           "name": "WorldTree99",
           "type": "tree",
           "x": 1872.0,
@@ -29426,7 +30266,7 @@
           "rotation": 0
         },
         {
-          "id": 363,
+          "id": 405,
           "name": "WorldTree100",
           "type": "tree",
           "x": 3984.0,
@@ -29437,7 +30277,7 @@
           "rotation": 0
         },
         {
-          "id": 364,
+          "id": 406,
           "name": "WorldTree101",
           "type": "tree",
           "x": 3152.0,
@@ -29448,7 +30288,7 @@
           "rotation": 0
         },
         {
-          "id": 365,
+          "id": 407,
           "name": "WorldTree102",
           "type": "tree",
           "x": 1168.0,
@@ -29459,7 +30299,7 @@
           "rotation": 0
         },
         {
-          "id": 366,
+          "id": 408,
           "name": "WorldTree103",
           "type": "tree",
           "x": 5296.0,
@@ -29470,7 +30310,7 @@
           "rotation": 0
         },
         {
-          "id": 367,
+          "id": 409,
           "name": "WorldTree104",
           "type": "tree",
           "x": 3632.0,
@@ -29481,7 +30321,7 @@
           "rotation": 0
         },
         {
-          "id": 368,
+          "id": 410,
           "name": "WorldTree105",
           "type": "tree",
           "x": 3920.0,
@@ -29492,7 +30332,7 @@
           "rotation": 0
         },
         {
-          "id": 369,
+          "id": 411,
           "name": "WorldTree106",
           "type": "tree",
           "x": 3856.0,
@@ -29503,7 +30343,7 @@
           "rotation": 0
         },
         {
-          "id": 370,
+          "id": 412,
           "name": "WorldTree107",
           "type": "tree",
           "x": 3216.0,
@@ -29514,7 +30354,7 @@
           "rotation": 0
         },
         {
-          "id": 371,
+          "id": 413,
           "name": "WorldTree108",
           "type": "tree",
           "x": 4880.0,
@@ -29525,7 +30365,7 @@
           "rotation": 0
         },
         {
-          "id": 372,
+          "id": 414,
           "name": "WorldTree109",
           "type": "tree",
           "x": 5360.0,
@@ -29536,7 +30376,7 @@
           "rotation": 0
         },
         {
-          "id": 373,
+          "id": 415,
           "name": "WorldTree110",
           "type": "tree",
           "x": 1424.0,
@@ -29547,7 +30387,7 @@
           "rotation": 0
         },
         {
-          "id": 374,
+          "id": 416,
           "name": "WorldTree111",
           "type": "tree",
           "x": 5392.0,
@@ -29558,7 +30398,7 @@
           "rotation": 0
         },
         {
-          "id": 375,
+          "id": 417,
           "name": "WorldTree112",
           "type": "tree",
           "x": 944.0,
@@ -29569,7 +30409,7 @@
           "rotation": 0
         },
         {
-          "id": 376,
+          "id": 418,
           "name": "WorldTree113",
           "type": "tree",
           "x": 2832.0,
@@ -29580,7 +30420,7 @@
           "rotation": 0
         },
         {
-          "id": 377,
+          "id": 419,
           "name": "WorldTree114",
           "type": "tree",
           "x": 2768.0,
@@ -29591,7 +30431,7 @@
           "rotation": 0
         },
         {
-          "id": 378,
+          "id": 420,
           "name": "WorldTree115",
           "type": "tree",
           "x": 2800.0,
@@ -29602,7 +30442,7 @@
           "rotation": 0
         },
         {
-          "id": 379,
+          "id": 421,
           "name": "WorldTree116",
           "type": "tree",
           "x": 1456.0,
@@ -29613,7 +30453,7 @@
           "rotation": 0
         },
         {
-          "id": 380,
+          "id": 422,
           "name": "WorldTree117",
           "type": "tree",
           "x": 4560.0,
@@ -29624,7 +30464,7 @@
           "rotation": 0
         },
         {
-          "id": 381,
+          "id": 423,
           "name": "WorldTree118",
           "type": "tree",
           "x": 976.0,
@@ -29635,7 +30475,7 @@
           "rotation": 0
         },
         {
-          "id": 382,
+          "id": 424,
           "name": "WorldTree119",
           "type": "tree",
           "x": 336.0,
@@ -29646,7 +30486,7 @@
           "rotation": 0
         },
         {
-          "id": 383,
+          "id": 425,
           "name": "WorldTree120",
           "type": "tree",
           "x": 1328.0,
@@ -29657,7 +30497,7 @@
           "rotation": 0
         },
         {
-          "id": 384,
+          "id": 426,
           "name": "WorldTree121",
           "type": "tree",
           "x": 4016.0,
@@ -29668,7 +30508,7 @@
           "rotation": 0
         },
         {
-          "id": 385,
+          "id": 427,
           "name": "WorldTree122",
           "type": "tree",
           "x": 5616.0,
@@ -29679,7 +30519,7 @@
           "rotation": 0
         },
         {
-          "id": 386,
+          "id": 428,
           "name": "WorldTree123",
           "type": "tree",
           "x": 3728.0,
@@ -29690,7 +30530,7 @@
           "rotation": 0
         },
         {
-          "id": 387,
+          "id": 429,
           "name": "WorldTree124",
           "type": "tree",
           "x": 4112.0,
@@ -29701,7 +30541,7 @@
           "rotation": 0
         },
         {
-          "id": 388,
+          "id": 430,
           "name": "WorldTree125",
           "type": "tree",
           "x": 3024.0,
@@ -29712,7 +30552,7 @@
           "rotation": 0
         },
         {
-          "id": 389,
+          "id": 431,
           "name": "WorldTree126",
           "type": "tree",
           "x": 4048.0,
@@ -29723,7 +30563,7 @@
           "rotation": 0
         },
         {
-          "id": 390,
+          "id": 432,
           "name": "WorldTree127",
           "type": "tree",
           "x": 1360.0,
@@ -29734,7 +30574,7 @@
           "rotation": 0
         },
         {
-          "id": 391,
+          "id": 433,
           "name": "WorldTree128",
           "type": "tree",
           "x": 3664.0,
@@ -29745,7 +30585,7 @@
           "rotation": 0
         },
         {
-          "id": 392,
+          "id": 434,
           "name": "WorldTree129",
           "type": "tree",
           "x": 112.0,
@@ -29756,7 +30596,7 @@
           "rotation": 0
         },
         {
-          "id": 393,
+          "id": 435,
           "name": "WorldTree130",
           "type": "tree",
           "x": 464.0,
@@ -29767,7 +30607,7 @@
           "rotation": 0
         },
         {
-          "id": 394,
+          "id": 436,
           "name": "WorldTree131",
           "type": "tree",
           "x": 3984.0,
@@ -29778,7 +30618,7 @@
           "rotation": 0
         },
         {
-          "id": 395,
+          "id": 437,
           "name": "WorldTree132",
           "type": "tree",
           "x": 1776.0,
@@ -29789,7 +30629,7 @@
           "rotation": 0
         },
         {
-          "id": 396,
+          "id": 438,
           "name": "WorldTree133",
           "type": "tree",
           "x": 2640.0,
@@ -29800,7 +30640,7 @@
           "rotation": 0
         },
         {
-          "id": 397,
+          "id": 439,
           "name": "WorldTree134",
           "type": "tree",
           "x": 2544.0,
@@ -29811,7 +30651,7 @@
           "rotation": 0
         },
         {
-          "id": 398,
+          "id": 440,
           "name": "WorldTree135",
           "type": "tree",
           "x": 2480.0,
@@ -29822,7 +30662,7 @@
           "rotation": 0
         },
         {
-          "id": 399,
+          "id": 441,
           "name": "WorldTree136",
           "type": "tree",
           "x": 400.0,
@@ -29833,7 +30673,7 @@
           "rotation": 0
         },
         {
-          "id": 400,
+          "id": 442,
           "name": "WorldTree137",
           "type": "tree",
           "x": 1296.0,
@@ -29844,7 +30684,7 @@
           "rotation": 0
         },
         {
-          "id": 401,
+          "id": 443,
           "name": "WorldTree138",
           "type": "tree",
           "x": 1584.0,
@@ -29855,7 +30695,7 @@
           "rotation": 0
         },
         {
-          "id": 402,
+          "id": 444,
           "name": "WorldTree139",
           "type": "tree",
           "x": 3792.0,
@@ -29866,7 +30706,7 @@
           "rotation": 0
         },
         {
-          "id": 403,
+          "id": 445,
           "name": "WorldTree140",
           "type": "tree",
           "x": 464.0,
@@ -29877,7 +30717,7 @@
           "rotation": 0
         },
         {
-          "id": 404,
+          "id": 446,
           "name": "WorldTree141",
           "type": "tree",
           "x": 4016.0,
@@ -29888,7 +30728,7 @@
           "rotation": 0
         },
         {
-          "id": 405,
+          "id": 447,
           "name": "WorldTree142",
           "type": "tree",
           "x": 1168.0,
@@ -29899,7 +30739,7 @@
           "rotation": 0
         },
         {
-          "id": 406,
+          "id": 448,
           "name": "WorldTree143",
           "type": "tree",
           "x": 3760.0,
@@ -29910,7 +30750,7 @@
           "rotation": 0
         },
         {
-          "id": 407,
+          "id": 449,
           "name": "WorldTree144",
           "type": "tree",
           "x": 3472.0,
@@ -29921,7 +30761,7 @@
           "rotation": 0
         },
         {
-          "id": 408,
+          "id": 450,
           "name": "WorldTree145",
           "type": "tree",
           "x": 2864.0,
@@ -29932,7 +30772,7 @@
           "rotation": 0
         },
         {
-          "id": 409,
+          "id": 451,
           "name": "WorldTree146",
           "type": "tree",
           "x": 5200.0,
@@ -29943,7 +30783,7 @@
           "rotation": 0
         },
         {
-          "id": 410,
+          "id": 452,
           "name": "WorldTree147",
           "type": "tree",
           "x": 3696.0,
@@ -29954,7 +30794,7 @@
           "rotation": 0
         },
         {
-          "id": 411,
+          "id": 453,
           "name": "WorldTree148",
           "type": "tree",
           "x": 1008.0,
@@ -29965,7 +30805,7 @@
           "rotation": 0
         },
         {
-          "id": 412,
+          "id": 454,
           "name": "WorldTree149",
           "type": "tree",
           "x": 5616.0,
@@ -29976,7 +30816,7 @@
           "rotation": 0
         },
         {
-          "id": 413,
+          "id": 455,
           "name": "WorldTree150",
           "type": "tree",
           "x": 3408.0,
@@ -29987,7 +30827,7 @@
           "rotation": 0
         },
         {
-          "id": 414,
+          "id": 456,
           "name": "WorldTree151",
           "type": "tree",
           "x": 3312.0,
@@ -29998,7 +30838,7 @@
           "rotation": 0
         },
         {
-          "id": 415,
+          "id": 457,
           "name": "WorldTree152",
           "type": "tree",
           "x": 3760.0,
@@ -30009,7 +30849,7 @@
           "rotation": 0
         },
         {
-          "id": 416,
+          "id": 458,
           "name": "WorldTree153",
           "type": "tree",
           "x": 1872.0,
@@ -30020,7 +30860,7 @@
           "rotation": 0
         },
         {
-          "id": 417,
+          "id": 459,
           "name": "WorldTree154",
           "type": "tree",
           "x": 3728.0,
@@ -30031,7 +30871,7 @@
           "rotation": 0
         },
         {
-          "id": 418,
+          "id": 460,
           "name": "WorldTree155",
           "type": "tree",
           "x": 4368.0,
@@ -30042,7 +30882,7 @@
           "rotation": 0
         },
         {
-          "id": 419,
+          "id": 461,
           "name": "WorldTree156",
           "type": "tree",
           "x": 688.0,
@@ -30053,7 +30893,7 @@
           "rotation": 0
         },
         {
-          "id": 420,
+          "id": 462,
           "name": "WorldTree157",
           "type": "tree",
           "x": 1008.0,
@@ -30064,7 +30904,7 @@
           "rotation": 0
         },
         {
-          "id": 421,
+          "id": 463,
           "name": "WorldTree158",
           "type": "tree",
           "x": 5200.0,
@@ -30075,7 +30915,7 @@
           "rotation": 0
         },
         {
-          "id": 422,
+          "id": 464,
           "name": "WorldTree159",
           "type": "tree",
           "x": 4464.0,
@@ -30086,7 +30926,7 @@
           "rotation": 0
         },
         {
-          "id": 423,
+          "id": 465,
           "name": "WorldTree160",
           "type": "tree",
           "x": 2736.0,
@@ -30097,7 +30937,7 @@
           "rotation": 0
         },
         {
-          "id": 424,
+          "id": 466,
           "name": "WorldTree161",
           "type": "tree",
           "x": 3408.0,
@@ -30108,7 +30948,7 @@
           "rotation": 0
         },
         {
-          "id": 425,
+          "id": 467,
           "name": "WorldTree162",
           "type": "tree",
           "x": 3152.0,
@@ -30119,7 +30959,7 @@
           "rotation": 0
         },
         {
-          "id": 426,
+          "id": 468,
           "name": "WorldTree163",
           "type": "tree",
           "x": 976.0,
@@ -30130,7 +30970,7 @@
           "rotation": 0
         },
         {
-          "id": 427,
+          "id": 469,
           "name": "WorldTree164",
           "type": "tree",
           "x": 3568.0,
@@ -30141,7 +30981,7 @@
           "rotation": 0
         },
         {
-          "id": 428,
+          "id": 470,
           "name": "WorldTree165",
           "type": "tree",
           "x": 1296.0,
@@ -30152,7 +30992,7 @@
           "rotation": 0
         },
         {
-          "id": 429,
+          "id": 471,
           "name": "WorldTree166",
           "type": "tree",
           "x": 176.0,
@@ -30163,7 +31003,7 @@
           "rotation": 0
         },
         {
-          "id": 430,
+          "id": 472,
           "name": "WorldTree167",
           "type": "tree",
           "x": 688.0,
@@ -30174,7 +31014,7 @@
           "rotation": 0
         },
         {
-          "id": 431,
+          "id": 473,
           "name": "WorldTree168",
           "type": "tree",
           "x": 400.0,
@@ -30185,7 +31025,7 @@
           "rotation": 0
         },
         {
-          "id": 432,
+          "id": 474,
           "name": "WorldTree169",
           "type": "tree",
           "x": 944.0,
@@ -30196,7 +31036,7 @@
           "rotation": 0
         },
         {
-          "id": 433,
+          "id": 475,
           "name": "WorldTree170",
           "type": "tree",
           "x": 3728.0,
@@ -30207,7 +31047,7 @@
           "rotation": 0
         },
         {
-          "id": 434,
+          "id": 476,
           "name": "WorldTree171",
           "type": "tree",
           "x": 1232.0,
@@ -30218,7 +31058,7 @@
           "rotation": 0
         },
         {
-          "id": 435,
+          "id": 477,
           "name": "WorldTree172",
           "type": "tree",
           "x": 4528.0,
@@ -30229,7 +31069,7 @@
           "rotation": 0
         },
         {
-          "id": 436,
+          "id": 478,
           "name": "WorldTree173",
           "type": "tree",
           "x": 3824.0,
@@ -30240,7 +31080,7 @@
           "rotation": 0
         },
         {
-          "id": 437,
+          "id": 479,
           "name": "WorldTree174",
           "type": "tree",
           "x": 3664.0,
@@ -30251,7 +31091,7 @@
           "rotation": 0
         },
         {
-          "id": 438,
+          "id": 480,
           "name": "WorldTree175",
           "type": "tree",
           "x": 4880.0,
@@ -30262,7 +31102,7 @@
           "rotation": 0
         },
         {
-          "id": 439,
+          "id": 481,
           "name": "WorldTree176",
           "type": "tree",
           "x": 1072.0,
@@ -30273,7 +31113,7 @@
           "rotation": 0
         },
         {
-          "id": 440,
+          "id": 482,
           "name": "WorldTree177",
           "type": "tree",
           "x": 752.0,
@@ -30284,7 +31124,7 @@
           "rotation": 0
         },
         {
-          "id": 441,
+          "id": 483,
           "name": "WorldTree178",
           "type": "tree",
           "x": 1392.0,
@@ -30295,7 +31135,7 @@
           "rotation": 0
         },
         {
-          "id": 442,
+          "id": 484,
           "name": "WorldTree179",
           "type": "tree",
           "x": 3888.0,
@@ -30306,7 +31146,7 @@
           "rotation": 0
         },
         {
-          "id": 443,
+          "id": 485,
           "name": "WorldTree180",
           "type": "tree",
           "x": 3408.0,
@@ -30317,7 +31157,7 @@
           "rotation": 0
         },
         {
-          "id": 444,
+          "id": 486,
           "name": "WorldTree181",
           "type": "tree",
           "x": 1232.0,
@@ -30328,7 +31168,7 @@
           "rotation": 0
         },
         {
-          "id": 445,
+          "id": 487,
           "name": "WorldTree182",
           "type": "tree",
           "x": 3984.0,
@@ -30339,7 +31179,7 @@
           "rotation": 0
         },
         {
-          "id": 446,
+          "id": 488,
           "name": "WorldTree183",
           "type": "tree",
           "x": 3440.0,
@@ -30350,7 +31190,7 @@
           "rotation": 0
         },
         {
-          "id": 447,
+          "id": 489,
           "name": "WorldTree184",
           "type": "tree",
           "x": 3632.0,
@@ -30361,7 +31201,7 @@
           "rotation": 0
         },
         {
-          "id": 448,
+          "id": 490,
           "name": "WorldTree185",
           "type": "tree",
           "x": 5648.0,
@@ -30372,7 +31212,7 @@
           "rotation": 0
         },
         {
-          "id": 449,
+          "id": 491,
           "name": "WorldTree186",
           "type": "tree",
           "x": 2288.0,
@@ -30383,7 +31223,7 @@
           "rotation": 0
         },
         {
-          "id": 450,
+          "id": 492,
           "name": "WorldTree187",
           "type": "tree",
           "x": 1264.0,
@@ -30394,7 +31234,7 @@
           "rotation": 0
         },
         {
-          "id": 451,
+          "id": 493,
           "name": "WorldTree188",
           "type": "tree",
           "x": 720.0,
@@ -30405,7 +31245,7 @@
           "rotation": 0
         },
         {
-          "id": 452,
+          "id": 494,
           "name": "WorldTree189",
           "type": "tree",
           "x": 4112.0,
@@ -30416,7 +31256,7 @@
           "rotation": 0
         },
         {
-          "id": 453,
+          "id": 495,
           "name": "WorldTree190",
           "type": "tree",
           "x": 1104.0,
@@ -30427,7 +31267,7 @@
           "rotation": 0
         },
         {
-          "id": 454,
+          "id": 496,
           "name": "WorldTree191",
           "type": "tree",
           "x": 3344.0,
@@ -30438,7 +31278,7 @@
           "rotation": 0
         },
         {
-          "id": 455,
+          "id": 497,
           "name": "WorldTree192",
           "type": "tree",
           "x": 3664.0,
@@ -30449,7 +31289,7 @@
           "rotation": 0
         },
         {
-          "id": 456,
+          "id": 498,
           "name": "WorldTree193",
           "type": "tree",
           "x": 5104.0,
@@ -30460,7 +31300,7 @@
           "rotation": 0
         },
         {
-          "id": 457,
+          "id": 499,
           "name": "WorldTree194",
           "type": "tree",
           "x": 1392.0,
@@ -30471,7 +31311,7 @@
           "rotation": 0
         },
         {
-          "id": 458,
+          "id": 500,
           "name": "WorldTree195",
           "type": "tree",
           "x": 3632.0,
@@ -30482,7 +31322,7 @@
           "rotation": 0
         },
         {
-          "id": 459,
+          "id": 501,
           "name": "WorldTree196",
           "type": "tree",
           "x": 4304.0,
@@ -30493,7 +31333,7 @@
           "rotation": 0
         },
         {
-          "id": 460,
+          "id": 502,
           "name": "WorldTree197",
           "type": "tree",
           "x": 784.0,
@@ -30504,7 +31344,7 @@
           "rotation": 0
         },
         {
-          "id": 461,
+          "id": 503,
           "name": "WorldTree198",
           "type": "tree",
           "x": 3952.0,
@@ -30515,7 +31355,7 @@
           "rotation": 0
         },
         {
-          "id": 462,
+          "id": 504,
           "name": "WorldTree199",
           "type": "tree",
           "x": 3664.0,
@@ -30526,7 +31366,7 @@
           "rotation": 0
         },
         {
-          "id": 463,
+          "id": 505,
           "name": "WorldTree200",
           "type": "tree",
           "x": 4272.0,
@@ -30537,7 +31377,7 @@
           "rotation": 0
         },
         {
-          "id": 464,
+          "id": 506,
           "name": "WorldTree201",
           "type": "tree",
           "x": 1264.0,
@@ -30548,7 +31388,7 @@
           "rotation": 0
         },
         {
-          "id": 465,
+          "id": 507,
           "name": "WorldTree202",
           "type": "tree",
           "x": 2288.0,
@@ -30559,7 +31399,7 @@
           "rotation": 0
         },
         {
-          "id": 466,
+          "id": 508,
           "name": "WorldTree203",
           "type": "tree",
           "x": 2864.0,
@@ -30570,7 +31410,7 @@
           "rotation": 0
         },
         {
-          "id": 467,
+          "id": 509,
           "name": "WorldTree204",
           "type": "tree",
           "x": 4560.0,
@@ -30581,7 +31421,7 @@
           "rotation": 0
         },
         {
-          "id": 468,
+          "id": 510,
           "name": "WorldTree205",
           "type": "tree",
           "x": 752.0,
@@ -30592,7 +31432,7 @@
           "rotation": 0
         },
         {
-          "id": 469,
+          "id": 511,
           "name": "WorldTree206",
           "type": "tree",
           "x": 2608.0,
@@ -30603,7 +31443,7 @@
           "rotation": 0
         },
         {
-          "id": 470,
+          "id": 512,
           "name": "WorldTree207",
           "type": "tree",
           "x": 2736.0,
@@ -30614,7 +31454,7 @@
           "rotation": 0
         },
         {
-          "id": 471,
+          "id": 513,
           "name": "WorldTree208",
           "type": "tree",
           "x": 2864.0,
@@ -30625,7 +31465,7 @@
           "rotation": 0
         },
         {
-          "id": 472,
+          "id": 514,
           "name": "WorldTree209",
           "type": "tree",
           "x": 3248.0,
@@ -30636,7 +31476,7 @@
           "rotation": 0
         },
         {
-          "id": 473,
+          "id": 515,
           "name": "WorldTree210",
           "type": "tree",
           "x": 720.0,
@@ -30647,7 +31487,7 @@
           "rotation": 0
         },
         {
-          "id": 474,
+          "id": 516,
           "name": "WorldTree211",
           "type": "tree",
           "x": 432.0,
@@ -30658,7 +31498,7 @@
           "rotation": 0
         },
         {
-          "id": 475,
+          "id": 517,
           "name": "WorldTree212",
           "type": "tree",
           "x": 1776.0,
@@ -30669,7 +31509,7 @@
           "rotation": 0
         },
         {
-          "id": 476,
+          "id": 518,
           "name": "WorldTree213",
           "type": "tree",
           "x": 1584.0,
@@ -30680,7 +31520,7 @@
           "rotation": 0
         },
         {
-          "id": 477,
+          "id": 519,
           "name": "WorldTree214",
           "type": "tree",
           "x": 2576.0,
@@ -30691,7 +31531,7 @@
           "rotation": 0
         },
         {
-          "id": 478,
+          "id": 520,
           "name": "WorldTree215",
           "type": "tree",
           "x": 2960.0,
@@ -30702,7 +31542,7 @@
           "rotation": 0
         },
         {
-          "id": 479,
+          "id": 521,
           "name": "WorldTree216",
           "type": "tree",
           "x": 2672.0,
@@ -30713,7 +31553,7 @@
           "rotation": 0
         },
         {
-          "id": 480,
+          "id": 522,
           "name": "WorldTree217",
           "type": "tree",
           "x": 3792.0,
@@ -30724,7 +31564,7 @@
           "rotation": 0
         },
         {
-          "id": 481,
+          "id": 523,
           "name": "WorldTree218",
           "type": "tree",
           "x": 816.0,
@@ -30735,7 +31575,7 @@
           "rotation": 0
         },
         {
-          "id": 482,
+          "id": 524,
           "name": "WorldTree219",
           "type": "tree",
           "x": 5488.0,
@@ -30746,7 +31586,7 @@
           "rotation": 0
         },
         {
-          "id": 483,
+          "id": 525,
           "name": "WorldTree220",
           "type": "tree",
           "x": 5584.0,
@@ -30757,7 +31597,7 @@
           "rotation": 0
         },
         {
-          "id": 484,
+          "id": 526,
           "name": "WorldTree221",
           "type": "tree",
           "x": 3056.0,
@@ -30768,7 +31608,7 @@
           "rotation": 0
         },
         {
-          "id": 485,
+          "id": 527,
           "name": "WorldTree222",
           "type": "tree",
           "x": 4400.0,
@@ -30779,7 +31619,7 @@
           "rotation": 0
         },
         {
-          "id": 486,
+          "id": 528,
           "name": "WorldTree223",
           "type": "tree",
           "x": 656.0,
@@ -30790,7 +31630,7 @@
           "rotation": 0
         },
         {
-          "id": 487,
+          "id": 529,
           "name": "WorldTree224",
           "type": "tree",
           "x": 272.0,
@@ -30801,7 +31641,7 @@
           "rotation": 0
         },
         {
-          "id": 488,
+          "id": 530,
           "name": "WorldTree225",
           "type": "tree",
           "x": 5360.0,
@@ -30812,7 +31652,7 @@
           "rotation": 0
         },
         {
-          "id": 489,
+          "id": 531,
           "name": "WorldTree226",
           "type": "tree",
           "x": 2640.0,
@@ -30823,7 +31663,7 @@
           "rotation": 0
         },
         {
-          "id": 490,
+          "id": 532,
           "name": "WorldTree227",
           "type": "tree",
           "x": 144.0,
@@ -30834,7 +31674,7 @@
           "rotation": 0
         },
         {
-          "id": 491,
+          "id": 533,
           "name": "WorldTree228",
           "type": "tree",
           "x": 4112.0,
@@ -30845,7 +31685,7 @@
           "rotation": 0
         },
         {
-          "id": 492,
+          "id": 534,
           "name": "WorldTree229",
           "type": "tree",
           "x": 4016.0,
@@ -30856,7 +31696,7 @@
           "rotation": 0
         },
         {
-          "id": 493,
+          "id": 535,
           "name": "WorldTree230",
           "type": "tree",
           "x": 1488.0,
@@ -30867,7 +31707,7 @@
           "rotation": 0
         },
         {
-          "id": 494,
+          "id": 536,
           "name": "WorldTree231",
           "type": "tree",
           "x": 496.0,
@@ -30878,7 +31718,7 @@
           "rotation": 0
         },
         {
-          "id": 495,
+          "id": 537,
           "name": "WorldTree232",
           "type": "tree",
           "x": 368.0,
@@ -30889,7 +31729,7 @@
           "rotation": 0
         },
         {
-          "id": 496,
+          "id": 538,
           "name": "WorldTree233",
           "type": "tree",
           "x": 720.0,
@@ -30900,7 +31740,7 @@
           "rotation": 0
         },
         {
-          "id": 497,
+          "id": 539,
           "name": "WorldTree234",
           "type": "tree",
           "x": 880.0,
@@ -30911,7 +31751,7 @@
           "rotation": 0
         },
         {
-          "id": 498,
+          "id": 540,
           "name": "WorldTree235",
           "type": "tree",
           "x": 4880.0,
@@ -30922,7 +31762,7 @@
           "rotation": 0
         },
         {
-          "id": 499,
+          "id": 541,
           "name": "WorldTree236",
           "type": "tree",
           "x": 5520.0,
@@ -30933,7 +31773,7 @@
           "rotation": 0
         },
         {
-          "id": 500,
+          "id": 542,
           "name": "WorldTree237",
           "type": "tree",
           "x": 1552.0,
@@ -30944,7 +31784,7 @@
           "rotation": 0
         },
         {
-          "id": 501,
+          "id": 543,
           "name": "WorldTree238",
           "type": "tree",
           "x": 1200.0,
@@ -30955,7 +31795,7 @@
           "rotation": 0
         },
         {
-          "id": 502,
+          "id": 544,
           "name": "WorldTree239",
           "type": "tree",
           "x": 3216.0,
@@ -30966,7 +31806,7 @@
           "rotation": 0
         },
         {
-          "id": 503,
+          "id": 545,
           "name": "WorldTree240",
           "type": "tree",
           "x": 1552.0,
@@ -30977,7 +31817,7 @@
           "rotation": 0
         },
         {
-          "id": 504,
+          "id": 546,
           "name": "WorldTree241",
           "type": "tree",
           "x": 3024.0,
@@ -30988,7 +31828,7 @@
           "rotation": 0
         },
         {
-          "id": 505,
+          "id": 547,
           "name": "WorldTree242",
           "type": "tree",
           "x": 112.0,
@@ -30999,7 +31839,7 @@
           "rotation": 0
         },
         {
-          "id": 506,
+          "id": 548,
           "name": "WorldTree243",
           "type": "tree",
           "x": 3120.0,
@@ -31010,7 +31850,7 @@
           "rotation": 0
         },
         {
-          "id": 507,
+          "id": 549,
           "name": "WorldTree244",
           "type": "tree",
           "x": 5072.0,
@@ -31021,7 +31861,7 @@
           "rotation": 0
         },
         {
-          "id": 508,
+          "id": 550,
           "name": "WorldTree245",
           "type": "tree",
           "x": 400.0,
@@ -31032,7 +31872,7 @@
           "rotation": 0
         },
         {
-          "id": 509,
+          "id": 551,
           "name": "WorldTree246",
           "type": "tree",
           "x": 1616.0,
@@ -31043,7 +31883,7 @@
           "rotation": 0
         },
         {
-          "id": 510,
+          "id": 552,
           "name": "WorldTree247",
           "type": "tree",
           "x": 1616.0,
@@ -31054,7 +31894,7 @@
           "rotation": 0
         },
         {
-          "id": 511,
+          "id": 553,
           "name": "WorldTree248",
           "type": "tree",
           "x": 2032.0,
@@ -31065,7 +31905,7 @@
           "rotation": 0
         },
         {
-          "id": 512,
+          "id": 554,
           "name": "WorldTree249",
           "type": "tree",
           "x": 4816.0,
@@ -31076,7 +31916,7 @@
           "rotation": 0
         },
         {
-          "id": 513,
+          "id": 555,
           "name": "WorldTree250",
           "type": "tree",
           "x": 4208.0,
@@ -31087,7 +31927,7 @@
           "rotation": 0
         },
         {
-          "id": 514,
+          "id": 556,
           "name": "WorldTree251",
           "type": "tree",
           "x": 688.0,
@@ -31098,7 +31938,7 @@
           "rotation": 0
         },
         {
-          "id": 515,
+          "id": 557,
           "name": "WorldTree252",
           "type": "tree",
           "x": 272.0,
@@ -31109,7 +31949,7 @@
           "rotation": 0
         },
         {
-          "id": 516,
+          "id": 558,
           "name": "WorldTree253",
           "type": "tree",
           "x": 4944.0,
@@ -31120,7 +31960,7 @@
           "rotation": 0
         },
         {
-          "id": 517,
+          "id": 559,
           "name": "WorldTree254",
           "type": "tree",
           "x": 5072.0,
@@ -31131,7 +31971,7 @@
           "rotation": 0
         },
         {
-          "id": 518,
+          "id": 560,
           "name": "WorldTree255",
           "type": "tree",
           "x": 4176.0,
@@ -31142,7 +31982,7 @@
           "rotation": 0
         },
         {
-          "id": 519,
+          "id": 561,
           "name": "WorldTree256",
           "type": "tree",
           "x": 4464.0,
@@ -31153,7 +31993,7 @@
           "rotation": 0
         },
         {
-          "id": 520,
+          "id": 562,
           "name": "WorldTree257",
           "type": "tree",
           "x": 528.0,
@@ -31164,7 +32004,7 @@
           "rotation": 0
         },
         {
-          "id": 521,
+          "id": 563,
           "name": "WorldTree258",
           "type": "tree",
           "x": 5200.0,
@@ -31175,7 +32015,7 @@
           "rotation": 0
         },
         {
-          "id": 522,
+          "id": 564,
           "name": "WorldTree259",
           "type": "tree",
           "x": 4208.0,
@@ -31186,7 +32026,7 @@
           "rotation": 0
         },
         {
-          "id": 523,
+          "id": 565,
           "name": "WorldTree260",
           "type": "tree",
           "x": 5008.0,
@@ -31197,7 +32037,7 @@
           "rotation": 0
         },
         {
-          "id": 524,
+          "id": 566,
           "name": "WorldTree261",
           "type": "tree",
           "x": 4304.0,
@@ -31208,7 +32048,7 @@
           "rotation": 0
         },
         {
-          "id": 525,
+          "id": 567,
           "name": "WorldTree262",
           "type": "tree",
           "x": 1616.0,
@@ -31219,7 +32059,7 @@
           "rotation": 0
         },
         {
-          "id": 526,
+          "id": 568,
           "name": "WorldTree263",
           "type": "tree",
           "x": 2480.0,
@@ -31230,7 +32070,7 @@
           "rotation": 0
         },
         {
-          "id": 527,
+          "id": 569,
           "name": "WorldTree264",
           "type": "tree",
           "x": 2512.0,
@@ -31241,7 +32081,7 @@
           "rotation": 0
         },
         {
-          "id": 528,
+          "id": 570,
           "name": "WorldTree265",
           "type": "tree",
           "x": 3696.0,
@@ -31252,7 +32092,7 @@
           "rotation": 0
         },
         {
-          "id": 529,
+          "id": 571,
           "name": "WorldTree266",
           "type": "tree",
           "x": 4112.0,
@@ -31263,7 +32103,7 @@
           "rotation": 0
         },
         {
-          "id": 530,
+          "id": 572,
           "name": "WorldTree267",
           "type": "tree",
           "x": 1136.0,
@@ -31274,7 +32114,7 @@
           "rotation": 0
         },
         {
-          "id": 531,
+          "id": 573,
           "name": "WorldTree268",
           "type": "tree",
           "x": 2512.0,
@@ -31285,7 +32125,7 @@
           "rotation": 0
         },
         {
-          "id": 532,
+          "id": 574,
           "name": "WorldTree269",
           "type": "tree",
           "x": 1872.0,
@@ -31296,7 +32136,7 @@
           "rotation": 0
         },
         {
-          "id": 533,
+          "id": 575,
           "name": "WorldTree270",
           "type": "tree",
           "x": 5296.0,
@@ -31307,7 +32147,7 @@
           "rotation": 0
         },
         {
-          "id": 534,
+          "id": 576,
           "name": "WorldTree271",
           "type": "tree",
           "x": 112.0,
@@ -31318,7 +32158,7 @@
           "rotation": 0
         },
         {
-          "id": 535,
+          "id": 577,
           "name": "WorldTree272",
           "type": "tree",
           "x": 3312.0,
@@ -31329,7 +32169,7 @@
           "rotation": 0
         },
         {
-          "id": 536,
+          "id": 578,
           "name": "WorldTree273",
           "type": "tree",
           "x": 3632.0,
@@ -31340,7 +32180,7 @@
           "rotation": 0
         },
         {
-          "id": 537,
+          "id": 579,
           "name": "WorldTree274",
           "type": "tree",
           "x": 3568.0,
@@ -31351,7 +32191,7 @@
           "rotation": 0
         },
         {
-          "id": 538,
+          "id": 580,
           "name": "WorldTree275",
           "type": "tree",
           "x": 4048.0,
@@ -31362,7 +32202,7 @@
           "rotation": 0
         },
         {
-          "id": 539,
+          "id": 581,
           "name": "WorldTree276",
           "type": "tree",
           "x": 3760.0,
@@ -31373,7 +32213,7 @@
           "rotation": 0
         },
         {
-          "id": 540,
+          "id": 582,
           "name": "WorldTree277",
           "type": "tree",
           "x": 1456.0,
@@ -31384,7 +32224,7 @@
           "rotation": 0
         },
         {
-          "id": 541,
+          "id": 583,
           "name": "WorldTree278",
           "type": "tree",
           "x": 2960.0,
@@ -31395,7 +32235,7 @@
           "rotation": 0
         },
         {
-          "id": 542,
+          "id": 584,
           "name": "WorldTree279",
           "type": "tree",
           "x": 944.0,
@@ -31406,7 +32246,7 @@
           "rotation": 0
         },
         {
-          "id": 543,
+          "id": 585,
           "name": "WorldTree280",
           "type": "tree",
           "x": 3632.0,
@@ -31417,7 +32257,7 @@
           "rotation": 0
         },
         {
-          "id": 544,
+          "id": 586,
           "name": "WorldRock1",
           "type": "rock",
           "x": 3568.0,
@@ -31428,7 +32268,7 @@
           "rotation": 0
         },
         {
-          "id": 545,
+          "id": 587,
           "name": "WorldRock2",
           "type": "rock",
           "x": 2608.0,
@@ -31439,7 +32279,7 @@
           "rotation": 0
         },
         {
-          "id": 546,
+          "id": 588,
           "name": "WorldRock3",
           "type": "rock",
           "x": 3920.0,
@@ -31450,7 +32290,7 @@
           "rotation": 0
         },
         {
-          "id": 547,
+          "id": 589,
           "name": "WorldRock4",
           "type": "rock",
           "x": 3536.0,
@@ -31461,7 +32301,7 @@
           "rotation": 0
         },
         {
-          "id": 548,
+          "id": 590,
           "name": "WorldRock5",
           "type": "rock",
           "x": 2896.0,
@@ -31472,7 +32312,7 @@
           "rotation": 0
         },
         {
-          "id": 549,
+          "id": 591,
           "name": "WorldRock6",
           "type": "rock",
           "x": 2928.0,
@@ -31483,7 +32323,7 @@
           "rotation": 0
         },
         {
-          "id": 550,
+          "id": 592,
           "name": "WorldRock7",
           "type": "rock",
           "x": 5456.0,
@@ -31494,7 +32334,7 @@
           "rotation": 0
         },
         {
-          "id": 551,
+          "id": 593,
           "name": "WorldRock8",
           "type": "rock",
           "x": 4784.0,
@@ -31505,7 +32345,7 @@
           "rotation": 0
         },
         {
-          "id": 552,
+          "id": 594,
           "name": "WorldRock9",
           "type": "rock",
           "x": 1616.0,
@@ -31516,7 +32356,7 @@
           "rotation": 0
         },
         {
-          "id": 553,
+          "id": 595,
           "name": "WorldRock10",
           "type": "rock",
           "x": 848.0,
@@ -31527,7 +32367,7 @@
           "rotation": 0
         },
         {
-          "id": 554,
+          "id": 596,
           "name": "WorldRock11",
           "type": "rock",
           "x": 3920.0,
@@ -31538,7 +32378,7 @@
           "rotation": 0
         },
         {
-          "id": 555,
+          "id": 597,
           "name": "WorldRock12",
           "type": "rock",
           "x": 240.0,
@@ -31549,7 +32389,7 @@
           "rotation": 0
         },
         {
-          "id": 556,
+          "id": 598,
           "name": "WorldRock13",
           "type": "rock",
           "x": 1488.0,
@@ -31560,7 +32400,7 @@
           "rotation": 0
         },
         {
-          "id": 557,
+          "id": 599,
           "name": "WorldRock14",
           "type": "rock",
           "x": 400.0,
@@ -31571,7 +32411,7 @@
           "rotation": 0
         },
         {
-          "id": 558,
+          "id": 600,
           "name": "WorldRock15",
           "type": "rock",
           "x": 304.0,
@@ -31582,7 +32422,7 @@
           "rotation": 0
         },
         {
-          "id": 559,
+          "id": 601,
           "name": "WorldRock16",
           "type": "rock",
           "x": 528.0,
@@ -31593,7 +32433,7 @@
           "rotation": 0
         },
         {
-          "id": 560,
+          "id": 602,
           "name": "WorldRock17",
           "type": "rock",
           "x": 5456.0,
@@ -31604,7 +32444,7 @@
           "rotation": 0
         },
         {
-          "id": 561,
+          "id": 603,
           "name": "WorldRock18",
           "type": "rock",
           "x": 1296.0,
@@ -31615,7 +32455,7 @@
           "rotation": 0
         },
         {
-          "id": 562,
+          "id": 604,
           "name": "WorldRock19",
           "type": "rock",
           "x": 3856.0,
@@ -31626,7 +32466,7 @@
           "rotation": 0
         },
         {
-          "id": 563,
+          "id": 605,
           "name": "WorldRock20",
           "type": "rock",
           "x": 5520.0,
@@ -31637,7 +32477,7 @@
           "rotation": 0
         },
         {
-          "id": 564,
+          "id": 606,
           "name": "WorldRock21",
           "type": "rock",
           "x": 3376.0,
@@ -31648,7 +32488,7 @@
           "rotation": 0
         },
         {
-          "id": 565,
+          "id": 607,
           "name": "WorldRock22",
           "type": "rock",
           "x": 848.0,
@@ -31659,7 +32499,7 @@
           "rotation": 0
         },
         {
-          "id": 566,
+          "id": 608,
           "name": "WorldRock23",
           "type": "rock",
           "x": 3760.0,
@@ -31670,7 +32510,7 @@
           "rotation": 0
         },
         {
-          "id": 567,
+          "id": 609,
           "name": "WorldRock24",
           "type": "rock",
           "x": 400.0,
@@ -31681,7 +32521,7 @@
           "rotation": 0
         },
         {
-          "id": 568,
+          "id": 610,
           "name": "WorldRock25",
           "type": "rock",
           "x": 3728.0,
@@ -31692,7 +32532,7 @@
           "rotation": 0
         },
         {
-          "id": 569,
+          "id": 611,
           "name": "WorldRock26",
           "type": "rock",
           "x": 1232.0,
@@ -31703,7 +32543,7 @@
           "rotation": 0
         },
         {
-          "id": 570,
+          "id": 612,
           "name": "WorldRock27",
           "type": "rock",
           "x": 3024.0,
@@ -31714,7 +32554,7 @@
           "rotation": 0
         },
         {
-          "id": 571,
+          "id": 613,
           "name": "WorldRock28",
           "type": "rock",
           "x": 3248.0,
@@ -31725,7 +32565,7 @@
           "rotation": 0
         },
         {
-          "id": 572,
+          "id": 614,
           "name": "WorldRock29",
           "type": "rock",
           "x": 3760.0,
@@ -31736,7 +32576,7 @@
           "rotation": 0
         },
         {
-          "id": 573,
+          "id": 615,
           "name": "WorldRock30",
           "type": "rock",
           "x": 3568.0,
@@ -31747,7 +32587,7 @@
           "rotation": 0
         },
         {
-          "id": 574,
+          "id": 616,
           "name": "WorldRock31",
           "type": "rock",
           "x": 2992.0,
@@ -31758,7 +32598,7 @@
           "rotation": 0
         },
         {
-          "id": 575,
+          "id": 617,
           "name": "WorldRock32",
           "type": "rock",
           "x": 4080.0,
@@ -31769,7 +32609,7 @@
           "rotation": 0
         },
         {
-          "id": 576,
+          "id": 618,
           "name": "WorldRock33",
           "type": "rock",
           "x": 3824.0,
@@ -31780,7 +32620,7 @@
           "rotation": 0
         },
         {
-          "id": 577,
+          "id": 619,
           "name": "WorldRock34",
           "type": "rock",
           "x": 3056.0,
@@ -31791,7 +32631,7 @@
           "rotation": 0
         },
         {
-          "id": 578,
+          "id": 620,
           "name": "WorldRock35",
           "type": "rock",
           "x": 2480.0,
@@ -31802,7 +32642,7 @@
           "rotation": 0
         },
         {
-          "id": 579,
+          "id": 621,
           "name": "WorldRock36",
           "type": "rock",
           "x": 3024.0,
@@ -31813,7 +32653,7 @@
           "rotation": 0
         },
         {
-          "id": 580,
+          "id": 622,
           "name": "WorldRock37",
           "type": "rock",
           "x": 1360.0,
@@ -31824,7 +32664,7 @@
           "rotation": 0
         },
         {
-          "id": 581,
+          "id": 623,
           "name": "WorldRock38",
           "type": "rock",
           "x": 3920.0,
@@ -31835,7 +32675,7 @@
           "rotation": 0
         },
         {
-          "id": 582,
+          "id": 624,
           "name": "WorldRock39",
           "type": "rock",
           "x": 4880.0,
@@ -31846,7 +32686,7 @@
           "rotation": 0
         },
         {
-          "id": 583,
+          "id": 625,
           "name": "WorldRock40",
           "type": "rock",
           "x": 912.0,
@@ -31857,7 +32697,7 @@
           "rotation": 0
         },
         {
-          "id": 584,
+          "id": 626,
           "name": "WorldRock41",
           "type": "rock",
           "x": 848.0,
@@ -31868,7 +32708,7 @@
           "rotation": 0
         },
         {
-          "id": 585,
+          "id": 627,
           "name": "WorldRock42",
           "type": "rock",
           "x": 3824.0,
@@ -31879,7 +32719,7 @@
           "rotation": 0
         },
         {
-          "id": 586,
+          "id": 628,
           "name": "WorldRock43",
           "type": "rock",
           "x": 3664.0,
@@ -31890,7 +32730,7 @@
           "rotation": 0
         },
         {
-          "id": 587,
+          "id": 629,
           "name": "WorldRock44",
           "type": "rock",
           "x": 3632.0,
@@ -31901,7 +32741,7 @@
           "rotation": 0
         },
         {
-          "id": 588,
+          "id": 630,
           "name": "WorldRock45",
           "type": "rock",
           "x": 5520.0,
@@ -31912,7 +32752,7 @@
           "rotation": 0
         },
         {
-          "id": 589,
+          "id": 631,
           "name": "WorldRock46",
           "type": "rock",
           "x": 5520.0,
@@ -31923,7 +32763,7 @@
           "rotation": 0
         },
         {
-          "id": 590,
+          "id": 632,
           "name": "WorldRock47",
           "type": "rock",
           "x": 5488.0,
@@ -31934,7 +32774,7 @@
           "rotation": 0
         },
         {
-          "id": 591,
+          "id": 633,
           "name": "WorldRock48",
           "type": "rock",
           "x": 2608.0,
@@ -31945,7 +32785,7 @@
           "rotation": 0
         },
         {
-          "id": 592,
+          "id": 634,
           "name": "WorldRock49",
           "type": "rock",
           "x": 464.0,
@@ -31956,7 +32796,7 @@
           "rotation": 0
         },
         {
-          "id": 593,
+          "id": 635,
           "name": "WorldRock50",
           "type": "rock",
           "x": 2384.0,
@@ -31967,7 +32807,7 @@
           "rotation": 0
         },
         {
-          "id": 594,
+          "id": 636,
           "name": "WorldRock51",
           "type": "rock",
           "x": 5648.0,
@@ -31978,7 +32818,7 @@
           "rotation": 0
         },
         {
-          "id": 595,
+          "id": 637,
           "name": "WorldRock52",
           "type": "rock",
           "x": 368.0,
@@ -31989,7 +32829,7 @@
           "rotation": 0
         },
         {
-          "id": 596,
+          "id": 638,
           "name": "WorldRock53",
           "type": "rock",
           "x": 5552.0,
@@ -32000,7 +32840,7 @@
           "rotation": 0
         },
         {
-          "id": 597,
+          "id": 639,
           "name": "WorldRock54",
           "type": "rock",
           "x": 2480.0,
@@ -32011,7 +32851,7 @@
           "rotation": 0
         },
         {
-          "id": 598,
+          "id": 640,
           "name": "WorldRock55",
           "type": "rock",
           "x": 4208.0,
@@ -32022,7 +32862,7 @@
           "rotation": 0
         },
         {
-          "id": 599,
+          "id": 641,
           "name": "WorldRock56",
           "type": "rock",
           "x": 3024.0,
@@ -32033,7 +32873,7 @@
           "rotation": 0
         },
         {
-          "id": 600,
+          "id": 642,
           "name": "WorldRock57",
           "type": "rock",
           "x": 144.0,
@@ -32044,7 +32884,7 @@
           "rotation": 0
         },
         {
-          "id": 601,
+          "id": 643,
           "name": "WorldRock58",
           "type": "rock",
           "x": 624.0,
@@ -32055,7 +32895,7 @@
           "rotation": 0
         },
         {
-          "id": 602,
+          "id": 644,
           "name": "WorldRock59",
           "type": "rock",
           "x": 3152.0,
@@ -32066,7 +32906,7 @@
           "rotation": 0
         },
         {
-          "id": 603,
+          "id": 645,
           "name": "WorldRock60",
           "type": "rock",
           "x": 752.0,
@@ -32077,7 +32917,7 @@
           "rotation": 0
         },
         {
-          "id": 604,
+          "id": 646,
           "name": "WorldRock61",
           "type": "rock",
           "x": 208.0,
@@ -32088,7 +32928,7 @@
           "rotation": 0
         },
         {
-          "id": 605,
+          "id": 647,
           "name": "WorldRock62",
           "type": "rock",
           "x": 3856.0,
@@ -32099,7 +32939,7 @@
           "rotation": 0
         },
         {
-          "id": 606,
+          "id": 648,
           "name": "WorldRock63",
           "type": "rock",
           "x": 2480.0,
@@ -32110,7 +32950,7 @@
           "rotation": 0
         },
         {
-          "id": 607,
+          "id": 649,
           "name": "WorldRock64",
           "type": "rock",
           "x": 1232.0,
@@ -32121,7 +32961,7 @@
           "rotation": 0
         },
         {
-          "id": 608,
+          "id": 650,
           "name": "WorldRock65",
           "type": "rock",
           "x": 4432.0,
@@ -32132,7 +32972,7 @@
           "rotation": 0
         },
         {
-          "id": 609,
+          "id": 651,
           "name": "WorldRock66",
           "type": "rock",
           "x": 2576.0,
@@ -32143,7 +32983,7 @@
           "rotation": 0
         },
         {
-          "id": 610,
+          "id": 652,
           "name": "WorldRock67",
           "type": "rock",
           "x": 5168.0,
@@ -32154,7 +32994,7 @@
           "rotation": 0
         },
         {
-          "id": 611,
+          "id": 653,
           "name": "WorldRock68",
           "type": "rock",
           "x": 1104.0,
@@ -32165,7 +33005,7 @@
           "rotation": 0
         },
         {
-          "id": 612,
+          "id": 654,
           "name": "WorldRock69",
           "type": "rock",
           "x": 1264.0,
@@ -32176,7 +33016,7 @@
           "rotation": 0
         },
         {
-          "id": 613,
+          "id": 655,
           "name": "WorldRock70",
           "type": "rock",
           "x": 4624.0,
@@ -32187,7 +33027,7 @@
           "rotation": 0
         },
         {
-          "id": 614,
+          "id": 656,
           "name": "Coin6",
           "type": "coin",
           "x": 3120.0,
@@ -32198,7 +33038,7 @@
           "rotation": 0
         },
         {
-          "id": 615,
+          "id": 657,
           "name": "Coin7",
           "type": "coin",
           "x": 3312.0,
@@ -32209,7 +33049,7 @@
           "rotation": 0
         },
         {
-          "id": 616,
+          "id": 658,
           "name": "Coin8",
           "type": "coin",
           "x": 80.0,
@@ -32220,7 +33060,7 @@
           "rotation": 0
         },
         {
-          "id": 617,
+          "id": 659,
           "name": "Coin9",
           "type": "coin",
           "x": 3280.0,
@@ -32231,7 +33071,7 @@
           "rotation": 0
         },
         {
-          "id": 618,
+          "id": 660,
           "name": "Coin10",
           "type": "coin",
           "x": 3984.0,
@@ -32242,7 +33082,7 @@
           "rotation": 0
         },
         {
-          "id": 619,
+          "id": 661,
           "name": "Coin11",
           "type": "coin",
           "x": 2512.0,
@@ -32253,7 +33093,7 @@
           "rotation": 0
         },
         {
-          "id": 620,
+          "id": 662,
           "name": "Coin12",
           "type": "coin",
           "x": 272.0,
@@ -32264,7 +33104,7 @@
           "rotation": 0
         },
         {
-          "id": 621,
+          "id": 663,
           "name": "Coin13",
           "type": "coin",
           "x": 5232.0,
@@ -32275,7 +33115,7 @@
           "rotation": 0
         },
         {
-          "id": 622,
+          "id": 664,
           "name": "Coin14",
           "type": "coin",
           "x": 464.0,
@@ -32286,7 +33126,7 @@
           "rotation": 0
         },
         {
-          "id": 623,
+          "id": 665,
           "name": "Coin15",
           "type": "coin",
           "x": 2000.0,
@@ -32297,7 +33137,7 @@
           "rotation": 0
         },
         {
-          "id": 624,
+          "id": 666,
           "name": "Coin16",
           "type": "coin",
           "x": 3088.0,
@@ -32308,7 +33148,7 @@
           "rotation": 0
         },
         {
-          "id": 625,
+          "id": 667,
           "name": "Coin17",
           "type": "coin",
           "x": 816.0,
@@ -32319,7 +33159,7 @@
           "rotation": 0
         },
         {
-          "id": 626,
+          "id": 668,
           "name": "Coin18",
           "type": "coin",
           "x": 1456.0,
@@ -32330,7 +33170,7 @@
           "rotation": 0
         },
         {
-          "id": 627,
+          "id": 669,
           "name": "Coin19",
           "type": "coin",
           "x": 976.0,
@@ -32341,7 +33181,7 @@
           "rotation": 0
         },
         {
-          "id": 628,
+          "id": 670,
           "name": "Coin20",
           "type": "coin",
           "x": 1232.0,
