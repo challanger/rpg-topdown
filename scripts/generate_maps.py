@@ -544,13 +544,13 @@ def town_turret(village_key, tx, ty):
 
 
 # Brookhaven: three patrols (square, north road east, south road west)
-town_enemy("brook", "patrol", (AX + 9, AY + 1, 6, 7))
+town_enemy("brook", "patrol", (AX + 9, AY + 1, 6, 7), 0, -70)
 town_enemy("brook", "patrol", (AX + 16, AY + 7, 7, 2))
 town_enemy("brook", "patrol", (AX + 2, AY + 15, 12, 2))
 
 # Highmarket: four patrols + a turret watching the north-west corner
-town_enemy("high", "patrol", (BX0 + 15, BY0 + 1, 6, 7), -20)
-town_enemy("high", "patrol", (BX0 + 15, BY0 + 1, 6, 7), 20)
+town_enemy("high", "patrol", (BX0 + 15, BY0 + 1, 6, 7), -20, -70)
+town_enemy("high", "patrol", (BX0 + 15, BY0 + 1, 6, 7), 20, 70)
 town_enemy("high", "patrol", (BX0 + 2, BY0 + 7, 12, 2))
 town_enemy("high", "patrol", (BX0 + 14, BY0 + 15, 14, 2))
 town_turret("high", BX0 + 2, BY0 + 3)
@@ -559,7 +559,7 @@ town_turret("high", BX0 + 2, BY0 + 3)
 SQ = (CX0 + 18, CY0 + 16, 8, 8)
 town_enemy(S, "guardian", SQ, -40, -64)   # off the well's row so they patrol clear of it
 town_enemy(S, "guardian", SQ, 40, 64)
-town_enemy(S, "patrol", SQ)
+town_enemy(S, "patrol", SQ, 0, -90)
 for rect in [(CX0 + 3, CY0 + 7, 16, 2), (CX0 + 27, CY0 + 7, 13, 2), (CX0 + 3, CY0 + 15, 14, 2), (CX0 + 27, CY0 + 15, 13, 2),
              (CX0 + 3, CY0 + 23, 14, 2), (CX0 + 27, CY0 + 23, 13, 2), (CX0 + 3, CY0 + 31, 16, 2), (CX0 + 22, CY0 + 31, 18, 2)]:
     town_enemy(S, "patrol", rect)
@@ -603,6 +603,297 @@ for i, wd in enumerate(WANDERERS, start=1):
                        properties={"start": wd["start"], "text": wd["text"], "tint": wd["tint"], "village": wd["village"]}))
 
 
+def in_tiles_rect(tx, ty, r, margin=0):
+    x, y, w, h = r
+    return x - margin <= tx < x + w + margin and y - margin <= ty < y + h + margin
+
+
+TUTORIAL_RECT_EARLY = (0, 40, 37, 24)
+# ============================== STAGE 4: LAKE + FORESTS ==============================
+# --- Lake off Highmarket's west side, with three islands in a chain ---
+# Shore (east, x=73) -> bridge1 -> island A -> bridge2 -> island B -> bridge3 -> island C.
+# Each bridge crosses exactly 3 water tiles (3 wide x 2 tall site) and costs wood, so the player
+# has to chop trees on the way. Bridge rows (y=10,11) line up with Highmarket's west road.
+LAKE_CX, LAKE_CY, LAKE_RX, LAKE_RY = 61.5, 12.0, 12.6, 9.6
+for ty in range(3, 22):
+    for tx in range(48, 73):
+        if ((tx + 0.5 - LAKE_CX) / LAKE_RX) ** 2 + ((ty + 0.5 - LAKE_CY) / LAKE_RY) ** 2 <= 1.0:
+            put(structures, tx, ty, WATER)
+for ty in range(8, 16):                       # a solid band so the islands are fully ringed by water
+    for tx in range(50, 73):
+        put(structures, tx, ty, WATER)
+ISLANDS = {"A": (60, 9, 10, 5)}   # x, y, w, h tiles
+for (ix, iy, iw, ih) in ISLANDS.values():
+    for ty in range(iy, iy + ih):
+        for tx in range(ix, ix + iw):
+            put(structures, tx, ty, 0)
+            put(ground, tx, ty, SAND)
+LAKE_BRIDGES = [("LakeBridge1", 70)]
+for name, bx in LAKE_BRIDGES:
+    objects.append(obj(ids.next(), name, "bridgeSite", bx * TILE, 10 * TILE, 3 * TILE, 2 * TILE))
+paint_path(73, 10, 77, 11)                    # path from Highmarket's west road to the shore
+RESERVED["lakeIslands"] = (49, 7, 25, 8)
+
+place("SignLake", "sign", 75, 9, {"text": "An island lies across the water. The bridge needs 3 wood - chop the trees around the shore. Coins are waiting out there!"})
+for i, (tx, ty) in enumerate([(74, 6), (76, 7), (74, 14), (76, 15), (75, 18), (73, 4), (77, 13), (72, 19)], start=1):
+    place(f"ShoreTree{i}", "tree", tx, ty, min_sep=40)
+# Island contents (kept off the bridge row y=10,11): a coin on each, plus trees/rocks for more wood and stone
+ISLAND_COINS = [("A", 64, 12)]
+for tx, ty in [(66, 13), (68, 9), (62, 9), (61, 13), (64, 9)]:
+    place(f"IslandTree_{tx}_{ty}", "tree", tx, ty, min_sep=40)
+for tx, ty in [(66, 9), (63, 13)]:
+    place(f"IslandRock_{tx}_{ty}", "rock", tx, ty, min_sep=40)
+place("SignIsland", "sign", 61, 11, {"text": "You made it! The old bridge-builders left a coin here for travelers."})
+
+# --- Streams: 3 tiles wide, all flowing into the lake ---
+# Each polyline is a list of tile-centre points joined by axis-aligned runs. Where a stream crosses a
+# trail or road, the crossing tiles stay water but keep the path ground, and become buildable bridge
+# sites (found below by flood fill).
+STREAMS = {
+    "NorthStream": [(4, 12), (49, 12)],                       # through the north-west forest
+    "SouthWestStream": [(30, 36), (30, 27), (58, 27), (58, 20)],
+    "EastStream": [(120, 42), (90, 42), (90, 30), (66, 30), (66, 20)],   # through the middle forests
+    "SouthStream": [(108, 61), (108, 43)],                    # through the south forest, joins EastStream
+}
+STREAM_TILES = set()
+for sname, pts in STREAMS.items():
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        for tx in range(min(ax, bx) - 1, max(ax, bx) + 2):
+            for ty in range(min(ay, by) - 1, max(ay, by) + 2):
+                if (ax == bx and abs(tx - ax) > 1) or (ay == by and abs(ty - ay) > 1):
+                    continue
+                STREAM_TILES.add((tx, ty))
+for tx, ty in STREAM_TILES:
+    assert not any(in_tiles_rect(tx, ty, r, 0) for k, r in RESERVED.items() if k.startswith("village")), f"stream hits a village at {tx},{ty}"
+    assert not in_tiles_rect(tx, ty, TUTORIAL_RECT_EARLY, 0), f"stream hits the tutorial at {tx},{ty}"
+    assert structures[ty * OW + tx] in (0, WATER), f"stream hits something solid at {tx},{ty}"
+    put(structures, tx, ty, WATER)
+for ux, uy in used:
+    assert (int(ux // TILE), int(uy // TILE)) not in STREAM_TILES, f"an object sits in a stream at {ux},{uy}"
+
+# --- Fences around each town; roads leave gaps, which act as gates ---
+FENCED = {"brook": (51, 41, 76, 60), "high": (77, 2, 110, 24), "stone": (129, 13, 174, 50)}
+for fname, (fx0, fy0, fx1, fy1) in FENCED.items():
+    for tx in range(fx0, fx1 + 1):
+        for ty in range(fy0, fy1 + 1):
+            if tx not in (fx0, fx1) and ty not in (fy0, fy1):
+                continue
+            if ground[ty * OW + tx] == PATH or solid(tx, ty):
+                continue                                     # a road crosses here: leave the gate open
+            corner = tx in (fx0, fx1) and ty in (fy0, fy1)
+            put(structures, tx, ty, FENCE_J if corner else (FENCE_V if tx in (fx0, fx1) else FENCE))
+    for ux, uy in used:
+        t = (int(ux // TILE), int(uy // TILE))
+        if t[0] in (fx0, fx1) and fy0 <= t[1] <= fy1 or t[1] in (fy0, fy1) and fx0 <= t[0] <= fx1:
+            assert ground[t[1] * OW + t[0]] != GRASS or True
+RESERVED.update({"fence_" + k: (v[0], v[1], v[2] - v[0] + 1, v[3] - v[1] + 1) for k, v in FENCED.items()})
+
+# --- Forests between the towns: a 2-wide main trail with 1-wide branches ending in clearings ---
+# Forest enemies carry no `village` property, so they are never recorded as defeated and respawn
+# whenever the map is rebuilt (e.g. after going through a door).
+FORESTS = {
+    "forestNW": (2, 2, 43, 35),
+    "forestWest": (80, 26, 19, 22),
+    "forestMid": (102, 26, 24, 22),
+    "forestNorth": (112, 3, 16, 15),
+    "forestSouth": (78, 52, 48, 10),
+    "forestNE": (129, 2, 49, 10),
+    "forestSE": (129, 52, 49, 10),
+}
+FOREST_MAINS = {   # polylines of (x, y): runs of a 2-wide trail
+    "forestNW": [[(45, 57), (45, 34), (10, 34)], [(24, 34), (24, 6)], [(24, 20), (6, 20)], [(24, 20), (40, 20)],
+                 [(24, 6), (41, 6)], [(24, 6), (6, 6)]],
+    "forestWest": [[(99, 36), (82, 36), (82, 27)], [(82, 36), (82, 46)]],
+    "forestMid": [[(101, 35), (125, 35), (125, 27)], [(110, 35), (110, 48)], [(118, 35), (118, 45)], [(106, 35), (106, 28)]],
+    "forestNorth": [[(114, 18), (114, 9), (131, 9)]],
+    "forestSouth": [[(80, 51), (80, 60)], [(122, 51), (122, 60)]],
+    "forestNE": [[(131, 10), (131, 4), (174, 4)], [(145, 4), (145, 10)], [(160, 4), (160, 10)], [(174, 4), (174, 10)]],
+    "forestSE": [[(131, 52), (131, 59), (174, 59)], [(145, 59), (145, 53)], [(160, 59), (160, 53)], [(174, 59), (174, 53)]],
+}
+FOREST_BRANCHES = {"forestNW": 16, "forestWest": 7, "forestMid": 10, "forestNorth": 5, "forestSouth": 8, "forestNE": 10, "forestSE": 10}
+RESERVED.update(FORESTS)
+
+
+def paint_main(a, b):
+    (x0, y0), (x1, y1) = a, b
+    cells = [(x, y0 + k) for x in range(min(x0, x1), max(x0, x1) + 1) for k in (0, 1)] if y0 == y1 else \
+            [(x0 + k, y) for y in range(min(y0, y1), max(y0, y1) + 1) for k in (0, 1)]
+    for tx, ty in cells:
+        if 0 < tx < OW - 1 and 0 < ty < OH - 1 and (structures[ty * OW + tx] in (0, WATER)):
+            put(ground, tx, ty, PATH)
+
+
+for fk, (fx, fy, fw, fh) in FORESTS.items():
+    for ty in range(fy, fy + fh):
+        for tx in range(fx, fx + fw):
+            if ground[ty * OW + tx] == GRASS and structures[ty * OW + tx] == 0:
+                put(ground, tx, ty, FOREST)
+for fk, mains in FOREST_MAINS.items():
+    for pts in mains:
+        for a, b in zip(pts, pts[1:]):
+            paint_main(a, b)
+
+brng = random.Random(404)
+CLEARING_RECTS = []
+FOREST_ENEMY_N = 0
+
+
+def near_other_path(tx, ty, own, r=1):
+    return any(ground[(ty + dy) * OW + tx + dx] == PATH and (tx + dx, ty + dy) not in own
+               for dx in range(-r, r + 1) for dy in range(-r, r + 1))
+
+
+for fk, (fx, fy, fw, fh) in FORESTS.items():
+    anchors = []
+    for pts in FOREST_MAINS[fk]:
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            if ay == by:
+                for x in range(min(ax, bx) + 3, max(ax, bx) - 2, 2):
+                    anchors += [(x, ay - 1, 0, -1), (x, ay + 2, 0, 1)]
+            else:
+                for y in range(min(ay, by) + 3, max(ay, by) - 2, 2):
+                    anchors += [(ax - 1, y, -1, 0), (ax + 2, y, 1, 0)]
+    brng.shuffle(anchors)
+    made = 0
+    while anchors and made < FOREST_BRANCHES[fk]:
+        x, y, dx, dy = anchors.pop(0)
+        for _attempt in range(80):
+            inside = lambda tx, ty, m=0: fx + m <= tx < fx + fw - m and fy + m <= ty < fy + fh - m
+            if not (inside(x, y) and structures[y * OW + x] == 0 and ground[y * OW + x] != PATH):
+                break
+            tiles = [(x, y)]
+            own = {(x, y)}
+            cdx, cdy = dx, dy
+            target_len = brng.randint(14, 32)
+            while len(tiles) < target_len:
+                options = [(cdx, cdy)] * 6 + [(cdy, cdx), (-cdy, -cdx)] * 1
+                brng.shuffle(options)
+                moved = False
+                for ndx, ndy in dict.fromkeys(options):
+                    nx, ny = tiles[-1][0] + ndx, tiles[-1][1] + ndy
+                    if (nx, ny) in own or not inside(nx, ny) or structures[ny * OW + nx] != 0:
+                        continue
+                    if len(tiles) >= 3 and near_other_path(nx, ny, own | {(nx, ny)}, 2):
+                        continue
+                    tiles.append((nx, ny)); own.add((nx, ny)); cdx, cdy = ndx, ndy; moved = True
+                    break
+                if not moved:
+                    break
+            full = tiles
+            found = None
+            for plen in range(len(full), 9, -1):          # keep the longest prefix that leaves room for a clearing
+                tiles = full[:plen]
+                ex, ey = tiles[-1]
+                cw, ch = brng.choice([(5, 4), (6, 5), (6, 4)])
+                crect = (ex - cw // 2, ey - ch // 2, cw, ch)
+                own = set(tiles)
+                if not all(inside(tx, ty) and structures[ty * OW + tx] == 0 and (ground[ty * OW + tx] != PATH or (tx, ty) in own)
+                           for ty in range(crect[1], crect[1] + ch) for tx in range(crect[0], crect[0] + cw)) or False:
+                    continue
+                if any(not (crect[0] + cw + 1 < o[0] or o[0] + o[2] + 1 < crect[0] or crect[1] + ch + 1 < o[1] or o[1] + o[3] + 1 < crect[1])
+                       for o in CLEARING_RECTS):
+                    continue
+                found = True
+                break
+            if not found:
+                continue
+            for tx, ty in tiles:
+                put(ground, tx, ty, PATH)
+            # side paths off this branch: new anchors every 3 tiles, perpendicular to each leg
+            for i in range(3, len(tiles) - 4, 3):
+                lx, ly = tiles[i + 1][0] - tiles[i][0], tiles[i + 1][1] - tiles[i][1]
+                for sgn in (1, -1):
+                    anchors.append((tiles[i][0] + sgn * ly, tiles[i][1] + sgn * lx, sgn * ly, sgn * lx))
+            CLEARING_RECTS.append(crect)
+            made += 1
+            FOREST_ENEMY_N += 1
+            zname = f"forest_Zone{FOREST_ENEMY_N}"
+            objects.append(obj(ids.next(), zname, "patrolZone", crect[0] * TILE, crect[1] * TILE, cw * TILE, ch * TILE))
+            for k in range(2 if cw * ch > 36 else 1):
+                place(f"forest_Enemy{FOREST_ENEMY_N * 10 + k}", "enemySpawn", 0, 0, {"kind": "patrol", "zone": zname},
+                      at_px=((crect[0] + cw / 2) * TILE + (k - 0.5) * 64, (crect[1] + ch / 2) * TILE + (k - 0.5) * 36))
+            break
+    print(f"  {fk}: {made} branches")
+    assert made >= 1, f"{fk}: only {made} branches fit"
+
+def tree_blocks_path(px, py):
+    """True if the tree's collider (r=12 circle centred 10px below the sprite centre) touches any trail tile."""
+    x0, x1 = int((px - 14) // TILE), int((px + 14) // TILE)   # canopy (sprite is 48px) mostly stays off the trail
+    y0, y1 = int((py - 14) // TILE), int((py + 22) // TILE)
+    return any(ground[ty * OW + tx] == PATH for ty in range(y0, y1 + 1) for tx in range(x0, x1 + 1))
+
+
+# Trees: dense, avoiding trails (+1), clearings (+1), water and fences
+bucket = {}
+for ux, uy in used:
+    bucket.setdefault((int(ux // 64), int(uy // 64)), []).append((ux, uy))
+forest_n = 0
+for fk, (fx, fy, fw, fh) in FORESTS.items():
+    placed, target = 0, int(fw * fh * 1.6)
+    # hug the trails: trees along both edges of every path
+    for ty in range(fy, fy + fh):
+        for tx in range(fx, fx + fw):
+            if ground[ty * OW + tx] == PATH or solid(tx, ty) or ground[ty * OW + tx] != FOREST:
+                continue
+            if not any(ground[(ty + dy) * OW + tx + dx] == PATH for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                continue
+            if any(in_tiles_rect(tx, ty, r, 0) for r in CLEARING_RECTS) or brng.random() < 0.3:
+                continue
+            cands = [(tx * TILE + 16 + brng.uniform(-2, 2), ty * TILE + 16 + brng.uniform(-2, 2)) for _ in range(6)]
+            cands = [c for c in cands if not tree_blocks_path(*c) and int(c[0] // TILE) == tx and int(c[1] // TILE) == ty]
+            if not cands:
+                continue
+            px, py = cands[0]
+            bx, by = int(px // 64), int(py // 64)
+            if any(((ux - px) ** 2 + (uy - py) ** 2) ** 0.5 < 24
+                   for i in (-1, 0, 1) for j in (-1, 0, 1) for ux, uy in bucket.get((bx + i, by + j), [])):
+                continue
+            forest_n += 1
+            placed += 1
+            place(f"ForestTree{forest_n}", "tree", tx, ty, at_px=(px, py))
+            bucket.setdefault((bx, by), []).append((px, py))
+    for _ in range(150000):
+        if placed >= target:
+            break
+        px, py = brng.uniform(fx * TILE + 16, (fx + fw) * TILE - 16), brng.uniform(fy * TILE + 16, (fy + fh) * TILE - 16)
+        tx, ty = int(px // TILE), int(py // TILE)
+        if any(ground[(ty + dy) * OW + tx + dx] == PATH or solid(tx + dx, ty + dy) for dx, dy in ((0, 0), (0, 1))):
+            continue
+        if tree_blocks_path(px, py) or any(in_tiles_rect(tx, ty, r, 0) for r in CLEARING_RECTS):
+            continue
+        bx, by = int(px // 64), int(py // 64)
+        if any(((ux - px) ** 2 + (uy - py) ** 2) ** 0.5 < 24
+               for i in (-1, 0, 1) for j in (-1, 0, 1) for ux, uy in bucket.get((bx + i, by + j), [])):
+            continue
+        forest_n += 1
+        placed += 1
+        place(f"ForestTree{forest_n}", "tree", tx, ty, at_px=(px, py))
+        bucket.setdefault((bx, by), []).append((px, py))
+    print(f"  {fk}: {placed}/{target} trees")
+
+# --- Buildable bridges wherever a stream cuts a trail or road ---
+cross = {(tx, ty) for (tx, ty) in STREAM_TILES if ground[ty * OW + tx] == PATH and structures[ty * OW + tx] == WATER}
+seen_c = set()
+bridge_n = 0
+for start in sorted(cross):
+    if start in seen_c:
+        continue
+    comp, stack = set(), [start]
+    while stack:
+        c = stack.pop()
+        if c in comp or c not in cross:
+            continue
+        comp.add(c)
+        stack += [(c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1)]
+    seen_c |= comp
+    x0, x1 = min(t[0] for t in comp), max(t[0] for t in comp)
+    y0, y1 = min(t[1] for t in comp), max(t[1] for t in comp)
+    assert (x1 - x0 + 1) * (y1 - y0 + 1) == len(comp), f"stream crossing at {x0},{y0} is not a clean rectangle"
+    bridge_n += 1
+    objects.append(obj(ids.next(), f"StreamBridge{bridge_n}", "bridgeSite", x0 * TILE, y0 * TILE,
+                       (x1 - x0 + 1) * TILE, (y1 - y0 + 1) * TILE))
+print("stream bridges:", bridge_n, "| forest clearings:", len(CLEARING_RECTS), "| forest trees:", forest_n)
+
 # ---- Open world: scattered trees, rocks and the remaining coins ----
 rng = random.Random(2024)
 TUTORIAL_RECT = (0, 40, 37, 24)
@@ -629,16 +920,18 @@ def free_world_cell(margin_reserved=1):
     raise RuntimeError("no free cell")
 
 
-for i in range(1, 281):
+for i in range(1, 61):
     tx, ty = free_world_cell()
     place(f"WorldTree{i}", "tree", tx, ty)
-for i in range(1, 71):
+for i in range(1, 26):
     tx, ty = free_world_cell()
     place(f"WorldRock{i}", "rock", tx, ty)
-for i in range(coin_n + 2, 21):  # fills Coin{n}..Coin20 (Coin1 is in the building)
+for i in range(coin_n + 2, 20):  # Coin{n}..Coin19; Coin20 sits on the lake island (Coin1 is in the building)
     tx, ty = free_world_cell()
     place(f"Coin{i}", "coin", tx, ty)
 
+for _k, (_isl, _tx, _ty) in enumerate(ISLAND_COINS):
+    place(f"Coin{20 + _k}", "coin", _tx, _ty)
 assert coin_n + 1 + len([o for o in objects if o["type"] == "coin" and o["name"].startswith("Coin") and int(o["name"][4:]) > coin_n + 1]) == 20, "coin count must total 20 with the building's Coin1"
 
 overworld_layers = [

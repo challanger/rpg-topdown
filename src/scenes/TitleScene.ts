@@ -36,7 +36,7 @@ export class TitleScene extends Phaser.Scene {
     const button = this.add
       .rectangle(width / 2, buttonY, 160, 50, 0x4caf50)
       .setInteractive({ useHandCursor: true });
-    this.add
+    const buttonLabel = this.add
       .text(width / 2, buttonY, 'Start', {
         fontSize: '20px',
         color: '#ffffff',
@@ -46,6 +46,12 @@ export class TitleScene extends Phaser.Scene {
 
     button.on('pointerover', () => button.setFillStyle(0x66bb6a));
     button.on('pointerout', () => button.setFillStyle(0x4caf50));
-    button.on('pointerdown', () => this.scene.start('GameScene'));
+    button.on('pointerdown', () => {
+      // Instant feedback while GameScene's assets download.
+      button.disableInteractive();
+      button.setFillStyle(0x2e7d32);
+      buttonLabel.setText('Loading…');
+      this.time.delayedCall(50, () => this.scene.start('GameScene'));
+    });
   }
 }

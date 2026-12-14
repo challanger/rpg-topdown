@@ -189,6 +189,9 @@ export class GameScene extends Phaser.Scene {
     sprite: Phaser.Physics.Arcade.Sprite;
     bounds: PatrolBounds;
     velocity: { vx: number; vy: number };
+    lastX?: number;
+    lastY?: number;
+    lastCheck?: number;
   }[] = [];
 
   // Stationary yellow turret enemies (a map may define any number of them)
@@ -298,7 +301,36 @@ export class GameScene extends Phaser.Scene {
     this.pendingClearedVillages = data.clearedVillages || [];
   }
 
+  /** Full-screen "Loading…" overlay with a progress bar, removed when the asset queue finishes. */
+  private showLoadingScreen(): void {
+    // The loader only starts (and only emits 'start') when something actually needs fetching, so a
+    // scene restart with everything cached shows no overlay.
+    this.load.once('start', () => this.buildLoadingOverlay());
+  }
+
+  private buildLoadingOverlay(): void {
+    const { width, height } = this.scale;
+    const barW = Math.min(280, width - 80);
+    const bg = this.add.rectangle(0, 0, width, height, 0x2d5a3d).setOrigin(0, 0).setDepth(1000).setScrollFactor(0);
+    const label = this.add
+      .text(width / 2, height / 2 - 24, 'Loading…', { fontSize: '24px', color: '#ffffff', fontStyle: 'bold' })
+      .setOrigin(0.5)
+      .setDepth(1001);
+    const track = this.add.rectangle(width / 2, height / 2 + 14, barW, 14, 0x000000, 0.4).setDepth(1001);
+    track.setStrokeStyle(2, 0xffffff, 0.6);
+    const fill = this.add.rectangle(width / 2 - barW / 2 + 2, height / 2 + 14, 0, 10, 0xffd700).setOrigin(0, 0.5).setDepth(1002);
+    const onProgress = (value: number) => {
+      fill.width = Math.max(0, (barW - 4) * value);
+    };
+    this.load.on('progress', onProgress);
+    this.load.once('complete', () => {
+      this.load.off('progress', onProgress);
+      [bg, label, track, fill].forEach((o) => o.destroy());
+    });
+  }
+
   preload(): void {
+    this.showLoadingScreen();
     // All three maps are small, so they're all loaded unconditionally —
     // this lets create() switch between them (via scene.restart with
     // new init data) without a separate conditional-loading step.
@@ -849,6 +881,8 @@ export class GameScene extends Phaser.Scene {
     this.attackKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     this.rangedKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.F);
     this.touch = createTouchControls();
+    // The on-screen joystick is held by one finger, so allow extra touch pointers for tapping dialog buttons.
+    this.input.addPointer(2);
 
     // The level itself is fully built at this point. Audio is loaded
     // and started as a separate, independent load pass from here on.
@@ -939,6 +973,22 @@ export class GameScene extends Phaser.Scene {
     this.patrolEnemies.forEach((enemy) => {
       if (!enemy.sprite.body || !enemy.sprite.body.enable) return;
       const next = nextPatrolVelocity(enemy.sprite.x, enemy.sprite.y, enemy.bounds, enemy.velocity.vx, enemy.velocity.vy);
+      // Bounce off scenery too: if it's pressed against a tree/wall/well, turn around on that axis.
+      const touching = (enemy.sprite.body as Phaser.Physics.Arcade.Body).touching;
+      if ((touching.left && next.vx < 0) || (touching.right && next.vx > 0)) next.vx = -next.vx;
+      if ((touching.up && next.vy < 0) || (touching.down && next.vy > 0)) next.vy = -next.vy;
+      // Wedged between scenery (circle colliders don't report `touching`): if it
+      // barely moved in the last 300ms, pick a new heading.
+      if (enemy.lastCheck === undefined || this.time.now - enemy.lastCheck >= 300) {
+        if (enemy.lastCheck !== undefined && Math.hypot(enemy.sprite.x - (enemy.lastX ?? 0), enemy.sprite.y - (enemy.lastY ?? 0)) < 4) {
+          const ang = Math.random() * Math.PI * 2;
+          next.vx = Math.cos(ang) * ENEMY_PATROL_SPEED;
+          next.vy = Math.sin(ang) * ENEMY_PATROL_SPEED;
+        }
+        enemy.lastX = enemy.sprite.x;
+        enemy.lastY = enemy.sprite.y;
+        enemy.lastCheck = this.time.now;
+      }
       enemy.velocity = next;
       enemy.sprite.setVelocity(next.vx, next.vy);
       // Hard clamp as a safety net so it can never drift outside the
@@ -1750,6 +1800,9 @@ export class GameScene extends Phaser.Scene {
   private openBridgeDialog(site: BridgeSite): void {
     this.bridgeDialogOpen = true;
     this.physics.pause();
+    // Drop any held joystick input so nothing drifts when the dialog closes.
+    this.touch.x = 0;
+    this.touch.y = 0;
 
     const cx = this.scale.width / 2;
     const cy = this.scale.height / 2;
